@@ -16,7 +16,7 @@
     // Where website form messages are sent (comma-separate for more than one)
     "CONTACT_TO": "mel@crablabldn.com",
     // Must be on the domain you verify in Resend
-    "MAIL_FROM": "Crab Lab website <website@send.crablabldn.com>"
+    "MAIL_FROM": "Crab Lab <website@send.crablabldn.com>"
   }
   // SQUARE_ACCESS_TOKEN and RESEND_API_KEY are secrets: add them in the Cloudflare dashboard, never here
 }

@@ -156,6 +156,8 @@
     });
 
     root.addEventListener("click", (e) => {
+      // Tapping any option counts, even the one that's already selected (e.g. Seafood Boil Bag Combo).
+      if (e.target.closest(".step label, .step input, .step button, .devein-more")) start();
       const stepBtn = e.target.closest("[data-step]");
       if (stepBtn) {
         start();

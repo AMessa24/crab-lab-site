@@ -22,6 +22,8 @@ const ONLINE_MENU_NAME = "Online Menu";
 const HIDDEN_SECTIONS = ["Items"];
 // Items from hidden sections the website still sells as add-ons (matched by name in Square).
 const SERVICE_ITEMS = ["deveining"];
+// Items still in Square but no longer offered: hidden from the website and can't be ordered.
+const OFF_MENU_ITEMS = ["prawns and co"];
 
 const MENU_CACHE_SECONDS = 300; // menu changes in Square show on the site within 5 minutes
 // Collection times
@@ -134,7 +136,8 @@ function buildMenu(objects, env) {
               o.type === "ITEM" &&
               !o.item_data.is_archived &&
               availableHere(o) &&
-              (o.item_data.categories || []).some((c) => c.id === cat.id)
+              (o.item_data.categories || []).some((c) => c.id === cat.id) &&
+              !OFF_MENU_ITEMS.includes(o.item_data.name.trim().toLowerCase())
           )
           .sort((a, b) => sectionOrdinal(a, cat.id) - sectionOrdinal(b, cat.id))
           .map((item) => shapeItem(item, byId, locationId, availableHere))
@@ -471,7 +474,8 @@ async function handleContact(request, env) {
   if (message) rows.push(["Message", message]);
 
   await sendMail(env, {
-    subject: `[Crab Lab website] ${subject}`,
+    subject,
+    fromName: name,
     replyTo: email,
     rows,
     title: FORMS[kind],
@@ -480,7 +484,7 @@ async function handleContact(request, env) {
   return json({ ok: true });
 }
 
-async function sendMail(env, { subject, replyTo, rows, title, attachments }) {
+async function sendMail(env, { subject, fromName, replyTo, rows, title, attachments }) {
   if (!env.RESEND_API_KEY) throw new Error("RESEND_API_KEY is not set");
   const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
@@ -495,7 +499,10 @@ async function sendMail(env, { subject, replyTo, rows, title, attachments }) {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: env.MAIL_FROM,
+      // Shows in your inbox as e.g. "Jo Bloggs via Crab Lab"
+      from: fromName
+        ? `${String(fromName).replace(/["<>\\,;]/g, "").trim().slice(0, 50)} via Crab Lab <${(env.MAIL_FROM.match(/<([^>]+)>/) || [, env.MAIL_FROM])[1]}>`
+        : env.MAIL_FROM,
       to: String(env.CONTACT_TO).split(",").map((s) => s.trim()).filter(Boolean),
       reply_to: replyTo,
       subject,
