@@ -259,7 +259,11 @@
 @media (max-width: 960px) {
   .builder { grid-template-columns: 1fr; }
   .builder-visual { position: static; max-width: 420px; margin: 0 auto; }
-  .builder-bar { position: fixed; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; z-index: 40; margin: 0; }
+  .builder-bar { position: fixed; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; z-index: 40; margin: 0;
+    transform: translateY(calc(100% + 1.5rem)); opacity: 0; pointer-events: none;
+    transition: transform 0.3s ease, opacity 0.3s ease; }
+  /* Only slides up once the customer starts building, and only while the builder is on screen */
+  .builder.is-started.in-view .builder-bar { transform: none; opacity: 1; pointer-events: auto; }
   .builder-section { padding-bottom: 8rem; }
   .builder-bar p { display: none; }
   .heat-list { grid-template-columns: repeat(2, 1fr); }

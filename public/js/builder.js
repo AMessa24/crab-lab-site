@@ -139,8 +139,15 @@
         ${sidesHtml(menu)}
       </div>`;
 
+    // Mobile: the order bar stays hidden until the customer picks something themselves.
+    const start = () => root.classList.add("is-started");
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => root.classList.toggle("in-view", e.isIntersecting), { rootMargin: "0px 0px -20% 0px" }).observe(root);
+    } else root.classList.add("in-view");
+
     root.addEventListener("change", (e) => {
       const t = e.target;
+      start();
       if (t.name === "combo") state.comboId = t.value;
       if (t.name === "sauce") state.sauce = t.value;
       if (t.name === "spice") state.spice = t.value;
@@ -151,6 +158,7 @@
     root.addEventListener("click", (e) => {
       const stepBtn = e.target.closest("[data-step]");
       if (stepBtn) {
+        start();
         const id = stepBtn.closest("[data-extra]").dataset.extra;
         const next = Math.max(0, Math.min(10, (state.extras[id] || 0) + Number(stepBtn.dataset.step)));
         if (next) state.extras[id] = next;
