@@ -41,3 +41,141 @@ section { padding: 3rem 1.5rem; max-width: 960px; margin: 0 auto; }
 }
 
 footer { text-align: center; padding: 2rem; font-size: 0.9rem; }
+
+/* ---------- Header bag ---------- */
+.site-header nav { display: flex; align-items: center; }
+.bag-button {
+  margin-left: 1rem;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bag-count {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 0.3rem;
+  padding: 0 0.3em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--red);
+  text-align: center;
+}
+.bump { animation: bump 0.35s ease; }
+@keyframes bump { 50% { transform: scale(1.15); } }
+
+/* ---------- Menu ---------- */
+.menu-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.75rem 0;
+  background: var(--cream);
+}
+.menu-tabs a {
+  flex: none;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--black);
+  border-radius: 999px;
+  color: var(--black);
+  text-decoration: none;
+  font-weight: 600;
+}
+.menu-section { scroll-margin-top: 4rem; margin-top: 2rem; }
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #e6dccf;
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.menu-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 18px rgb(0 0 0 / 0.08); }
+.menu-card:disabled { opacity: 0.5; cursor: not-allowed; }
+.menu-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.menu-card-body { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.9rem 1rem 1rem; }
+.menu-card-name { font-weight: 700; }
+.menu-card-price { margin-top: auto; color: var(--red); font-weight: 700; }
+
+/* ---------- Dialogs ---------- */
+.sheet {
+  width: min(520px, 100% - 2rem);
+  max-height: 90vh;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+}
+.sheet::backdrop { background: rgb(0 0 0 / 0.5); }
+.drawer { margin-right: 0; height: 100vh; max-height: 100vh; border-radius: 16px 0 0 16px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.sheet-head h3 { margin: 0; }
+.icon-button { border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
+.option-group { margin: 1rem 0; padding: 0; border: 0; }
+.option-group legend { margin-bottom: 0.4rem; font-weight: 700; }
+.option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #f0e8de;
+  cursor: pointer;
+}
+.option input { accent-color: var(--red); width: 1.1rem; height: 1.1rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.8rem 0; font-weight: 600; }
+.field input {
+  padding: 0.7rem;
+  border: 1px solid #d9cfc2;
+  border-radius: 10px;
+  font: inherit;
+}
+.sheet-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; }
+.sheet-foot .button { margin: 0; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.qty { display: flex; align-items: center; gap: 0.8rem; font-weight: 700; }
+.qty button {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--black);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* ---------- Bag ---------- */
+.bag-lines { margin: 1rem 0; padding: 0; list-style: none; }
+.bag-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #f0e8de;
+}
+.bag-line-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; }
+.link-button { border: 0; background: none; color: var(--red); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.bag-total { display: flex; justify-content: space-between; font-size: 1.15rem; }
+.button.wide { width: 100%; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.button:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- Text helpers ---------- */
+.muted { color: #6b6259; }
+.small { font-size: 0.85rem; }
+.error { color: var(--red); font-weight: 600; }

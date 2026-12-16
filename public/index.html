@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crab Lab | Halal Louisiana-style seafood boil, Kensal Rise</title>
-  <meta name="description" content="Halal Louisiana-style seafood boils at 8 Chamberlayne Road, NW10.">
+  <meta name="description" content="Halal Louisiana-style seafood boils at 8 Chamberlayne Road, NW10. Order online for collection.">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -13,6 +13,9 @@
     <nav>
       <a href="#menu">Menu</a>
       <a href="#find-us">Find us</a>
+      <button class="bag-button" id="bag-open" type="button" aria-label="Open your bag">
+        Bag <span class="bag-count" id="bag-count">0</span>
+      </button>
     </nav>
   </header>
 
@@ -20,24 +23,72 @@
     <section class="hero">
       <h1>London's best seafood boil</h1>
       <p>Halal, Louisiana style, made to order in Kensal Rise.</p>
-      <a href="#menu" class="button">See the menu</a>
+      <a href="#menu" class="button">Order for collection</a>
     </section>
 
-    <section id="menu">
+    <section id="menu" class="menu">
       <h2>Menu</h2>
-      <p>Coming soon: pulled live from Square.</p>
+      <nav class="menu-tabs" id="menu-tabs" aria-label="Menu sections"></nav>
+      <div id="menu-sections">
+        <p class="muted">Loading the menu…</p>
+      </div>
     </section>
 
     <section id="find-us">
       <h2>Find us</h2>
-      <p>8 Chamberlayne Road, London NW10</p>
+      <p>8 Chamberlayne Road, London NW10 3JD</p>
       <p>Tuesday to Sunday, 3:30pm to 10pm. Closed Mondays.</p>
+      <p><a href="tel:+442046197622">020 4619 7622</a></p>
     </section>
   </main>
 
   <footer>
+    <p>A discretionary 10% service charge is added to dine-in bills. Please tell us about any allergies before ordering.</p>
     <p>&copy; Crab Lab</p>
   </footer>
+
+  <!-- Item options (sauce, spice, add-ons) -->
+  <dialog id="item-dialog" class="sheet">
+    <form method="dialog" id="item-form">
+      <header class="sheet-head">
+        <h3 id="item-title"></h3>
+        <button class="icon-button" value="cancel" aria-label="Close">✕</button>
+      </header>
+      <p id="item-desc" class="muted"></p>
+      <div id="item-options"></div>
+      <label class="field">
+        <span>Notes for the kitchen (optional)</span>
+        <input id="item-note" maxlength="200" placeholder="e.g. no corn">
+      </label>
+      <div class="sheet-foot">
+        <div class="qty">
+          <button type="button" id="qty-minus" aria-label="Fewer">−</button>
+          <span id="qty-value">1</span>
+          <button type="button" id="qty-plus" aria-label="More">+</button>
+        </div>
+        <button type="submit" value="add" class="button" id="item-add">Add to bag</button>
+      </div>
+      <p class="error" id="item-error" role="alert"></p>
+    </form>
+  </dialog>
+
+  <!-- Bag + checkout -->
+  <dialog id="bag-dialog" class="sheet drawer">
+    <header class="sheet-head">
+      <h3>Your bag</h3>
+      <button class="icon-button" id="bag-close" aria-label="Close">✕</button>
+    </header>
+    <ul id="bag-lines" class="bag-lines"></ul>
+    <p id="bag-empty" class="muted">Your bag is empty.</p>
+    <form id="checkout-form">
+      <div class="bag-total"><span>Total</span><strong id="bag-total">£0.00</strong></div>
+      <p class="muted small">For collection from 8 Chamberlayne Road. You'll pay securely on Square's checkout page.</p>
+      <label class="field"><span>Name</span><input name="name" required maxlength="60" autocomplete="name"></label>
+      <label class="field"><span>Phone</span><input name="phone" required type="tel" autocomplete="tel" placeholder="07…"></label>
+      <button type="submit" class="button wide" id="checkout-button">Check out with Square</button>
+      <p class="error" id="checkout-error" role="alert"></p>
+    </form>
+  </dialog>
 
   <script src="/app.js"></script>
 </body>

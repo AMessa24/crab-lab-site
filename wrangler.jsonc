@@ -9,5 +9,12 @@
     "binding": "ASSETS",
     // Only /api/* runs server code; everything else is served as plain files
     "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "SQUARE_ENV": "production",
+    "SQUARE_LOCATION_ID": "LGB7X4ZC5E72W",
+    // Set to "true" while testing at night, then back to "false" before launch
+    "ALLOW_CLOSED_ORDERS": "true"
   }
+  // SQUARE_ACCESS_TOKEN is a secret: add it in the Cloudflare dashboard, never here
 }

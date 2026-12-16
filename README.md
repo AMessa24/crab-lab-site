@@ -1,8 +1,19 @@
 # Crab Lab website
 
-- `public/` – the pages, styles, images and browser scripts
-- `src/worker.js` – server code (Square menu + checkout) for /api/* routes
+- `public/` – pages, styles, images and browser scripts (menu, bag, checkout form)
+- `src/worker.js` – server code: /api/menu (live from Square) and /api/checkout (Square payment link)
 - `wrangler.jsonc` – Cloudflare settings
 
-Run locally: `npm install` then `npm run dev`, and open the address it prints.
-Secrets (Square keys) go in a `.dev.vars` file locally and in Cloudflare's dashboard for the live site. Never commit them.
+## How the menu works
+The site shows everything inside the **Online Menu** in Square (except its "Items" section).
+Change items, prices, photos or "sold out" in Square, and the site updates within 5 minutes.
+
+## Secrets
+`SQUARE_ACCESS_TOKEN` goes in the Cloudflare dashboard (Settings > Variables and Secrets, type Secret).
+For local testing, put it in a `.dev.vars` file:  SQUARE_ACCESS_TOKEN=...
+Never commit it.
+
+## Before launch
+Set `"ALLOW_CLOSED_ORDERS": "false"` in wrangler.jsonc so orders only go through during opening hours.
+
+Run locally: `npm install`, then `npm run dev`.
