@@ -80,19 +80,83 @@
     io.observe(slider.closest("section"));
   }
 
-  /* ---------- Hero: tap the crab to crack the headline ---------- */
+  /* ---------- Hero: the crab jumps on the headline and cracks it ---------- */
   const crabBtn = document.getElementById("hero-crab");
   const word = document.getElementById("crack-word");
   if (crabBtn && word) {
-    const crackIt = () => {
-      word.classList.remove("cracked");
-      crabBtn.classList.remove("pinch");
-      void word.offsetWidth;
-      crabBtn.classList.add("pinch");
-      setTimeout(() => word.classList.add("cracked"), 260);
-    };
-    crabBtn.addEventListener("click", crackIt);
-    word.addEventListener("click", crackIt);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(crackIt, 900);
+    const crab = crabBtn.querySelector("img");
+    const debris = word.querySelector(".debris");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let busy = false;
+
+    function burst() {
+      debris.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4;
+        const d = 0.6 + Math.random() * 0.9;
+        return `<i style="--x:${(Math.cos(a) * d).toFixed(2)}em;--y:${(Math.sin(a) * d - 0.3).toFixed(2)}em;--r:${Math.round(Math.random() * 540 - 270)}deg;--s:${(0.6 + Math.random() * 0.8).toFixed(2)}"></i>`;
+      }).join("");
+    }
+
+    async function attack() {
+      if (busy) return;
+      if (reduce) {
+        word.classList.toggle("cracked");
+        return;
+      }
+      busy = true;
+      word.classList.remove("cracked", "shake");
+      crabBtn.classList.add("attacking");
+      const c = crab.getBoundingClientRect();
+      const w = word.getBoundingClientRect();
+      const scale = Math.min(0.75, (w.height * 0.95) / c.height);
+      const tx = w.left + w.width * 0.5 - (c.left + c.width / 2);
+      const ty = w.top - c.height * scale * 0.25 - (c.top + c.height / 2);
+      const at = (dx = 0, dy = 0, sx = scale, sy = scale, r = 0) => `translate(${tx + dx}px, ${ty + dy}px) scale(${sx}, ${sy}) rotate(${r}deg)`;
+
+      // Jump across in an arc and land on the word
+      await crab.animate(
+        [
+          { transform: "translate(0,0) scale(1) rotate(0deg)" },
+          { transform: `translate(${tx * 0.5}px, ${ty * 0.5 - 140}px) scale(${(1 + scale) / 2}) rotate(-20deg)`, offset: 0.55 },
+          { transform: at(0, 0, scale * 1.12, scale * 0.85) , offset: 0.9 },
+          { transform: at() },
+        ],
+        { duration: 700, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" }
+      ).finished;
+
+      // Pinch, pinch...
+      for (const r of [-10, 10]) {
+        await crab.animate(
+          [{ transform: at() }, { transform: at(0, 16, scale * 1.1, scale * 0.86, r) }, { transform: at() }],
+          { duration: 230, easing: "ease-in-out", fill: "forwards" }
+        ).finished;
+      }
+      // ...CRACK
+      burst();
+      word.classList.add("cracked", "shake");
+      await crab.animate(
+        [{ transform: at() }, { transform: at(0, -30, scale * 1.05, scale * 1.05, -6) }, { transform: at() }],
+        { duration: 380, easing: "ease-out", fill: "forwards" }
+      ).finished;
+      await wait(500);
+
+      // Hop back home
+      await crab.animate(
+        [
+          { transform: at() },
+          { transform: `translate(${tx * 0.5}px, ${ty * 0.5 - 110}px) scale(${(1 + scale) / 2}) rotate(16deg)`, offset: 0.5 },
+          { transform: "translate(0,0) scale(1) rotate(0deg)" },
+        ],
+        { duration: 650, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" }
+      ).finished;
+      crabBtn.classList.remove("attacking");
+      word.classList.remove("shake");
+      busy = false;
+    }
+
+    crabBtn.addEventListener("click", attack);
+    word.addEventListener("click", attack);
+    if (!reduce) setTimeout(attack, 1200);
   }
 })();
