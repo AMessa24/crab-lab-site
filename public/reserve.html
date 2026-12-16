@@ -17,7 +17,7 @@
       <a href="/" class="logo" aria-label="Crab Lab home"><img src="/img/favicon.svg" alt=""><span>CRAB LAB</span></a>
       <nav class="nav" aria-label="Main">
         <a href="/#build">Order now</a>
-        <a href="/menu.html">Today's catch</a>
+        <a href="/menu.html">Menu</a>
         <a href="/reserve.html" aria-current="page">Book a table</a>
         <a href="/#visit">Find us</a>
       </nav>
@@ -44,7 +44,7 @@
       <!-- Paste your TheFork widget address into data-widget below.
            Find it in TheFork Manager: Settings > Integrations > Reservation Widget > Install the widget.
            It looks like https://widget.thefork.com/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx -->
-      <div class="book-widget" id="book-widget" data-widget="">
+      <div class="book-widget" id="book-widget" data-widget="https://widget.thefork.com/6bb037ce-09e7-4b27-9f08-55ef54c903b7">
         <div class="book-fallback">
           <img src="/img/favicon.svg" alt="">
           <p><b>Online booking is coming soon.</b><br>Call us to book: <a href="tel:+442046197622">020 4619 7622</a></p>
@@ -56,7 +56,7 @@
     (() => {
       const box = document.getElementById("book-widget");
       const url = box.dataset.widget.trim();
-      if (!/^https:\/\/widget\.thefork\.com\//.test(url)) return;
+      if (!/^https:\/\/([a-z0-9-]+\.)*(thefork|lafourchette)\.[a-z.]+\//i.test(url)) return;
       box.innerHTML = '<iframe title="Book a table at Crab Lab with TheFork" allow="payment *" src="' + url + '"></iframe>';
     })();
   </script>

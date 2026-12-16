@@ -2,7 +2,7 @@
 
 Pages (in `public/`):
 - `index.html`    – home: hero, build-a-boil ordering, crack-it demo, reviews, FAQ, find us, Instagram
-- `menu.html`     – Today's Catch: plain live menu from Square
+- `menu.html`     – Menu: plain live menu from Square
 - `reserve.html`  – Book a table (TheFork widget)
 - `thanks.html`   – shown after paying
 
