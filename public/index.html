@@ -1,95 +1,320 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crab Lab | Halal Louisiana-style seafood boil, Kensal Rise</title>
-  <meta name="description" content="Halal Louisiana-style seafood boils at 8 Chamberlayne Road, NW10. Order online for collection.">
+  <title>Crab Lab | London's best seafood boil · Halal · Kensal Rise</title>
+  <meta name="description" content="Halal, Louisiana-style seafood boils made fresh to order at 8 Chamberlayne Road, Kensal Rise. Build your boil and order online for collection.">
+  <meta name="theme-color" content="#CD1C1C">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/norwester-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/pages.css">
 </head>
 <body>
   <header class="site-header">
-    <a href="/" class="logo">CRAB LAB</a>
-    <nav>
-      <a href="#menu">Menu</a>
-      <a href="#find-us">Find us</a>
-      <button class="bag-button" id="bag-open" type="button" aria-label="Open your bag">
-        Bag <span class="bag-count" id="bag-count">0</span>
-      </button>
-    </nav>
+    <div class="wrap header-inner">
+      <a href="/" class="logo" aria-label="Crab Lab home"><img src="/img/favicon.svg" alt=""><span>CRAB LAB</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#build">Build a boil</a>
+        <a href="/menu.html">Today's catch</a>
+        <a href="/reserve.html">Book a table</a>
+        <a href="/#visit">Find us</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>
+        <button class="bag-button" type="button" aria-label="Open your bag">Bag <span class="bag-count" data-bag-count>0</span></button>
+      </div>
+    </div>
   </header>
 
   <main>
-    <section class="hero">
-      <h1>London's best seafood boil</h1>
-      <p>Halal, Louisiana style, made to order in Kensal Rise.</p>
-      <a href="#menu" class="button">Order for collection</a>
-    </section>
-
-    <section id="menu" class="menu">
-      <h2>Menu</h2>
-      <nav class="menu-tabs" id="menu-tabs" aria-label="Menu sections"></nav>
-      <div id="menu-sections">
-        <p class="muted">Loading the menu…</p>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="stamp">London's best seafood boil</span>
+          <h1 class="display h-xl"><span class="line">Get</span><span class="line"><span class="crack-word" id="crack-word" aria-label="cracking"><span class="half" aria-hidden="true">cracking</span><span class="half" aria-hidden="true">cracking</span></span></span></h1>
+          <p class="hero-copy">Halal, Louisiana-style seafood boils made fresh to order in Kensal Rise. Pick your catch, drown it in sauce, put the gloves on.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#build">Build your boil</a>
+            <a class="btn btn-outline" href="/reserve.html">Book a table</a>
+          </div>
+          <div class="hero-meta">
+            <span class="open-dot" data-open-status>Tuesday to Sunday, 3:30pm to 10pm</span>
+            <span>8 Chamberlayne Road, NW10</span>
+          </div>
+        </div>
+        <button class="hero-crab" id="hero-crab" type="button" aria-label="Make the crab crack the headline">
+          <img src="/img/favicon.svg" alt="">
+          <span class="hero-crab-tip stamp">Tap me</span>
+        </button>
       </div>
     </section>
 
-    <section id="find-us">
-      <h2>Find us</h2>
-      <p>8 Chamberlayne Road, London NW10 3JD</p>
-      <p>Tuesday to Sunday, 3:30pm to 10pm. Closed Mondays.</p>
-      <p><a href="tel:+442046197622">020 4619 7622</a></p>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>London's best seafood boil<img src="/img/crab.svg" alt="">Louisiana style<img src="/img/crab.svg" alt="">100% halal<img src="/img/crab.svg" alt="">Snow crab legs<img src="/img/crab.svg" alt="">Family-owned<img src="/img/crab.svg" alt="">Kensal Rise<img src="/img/crab.svg" alt=""></span><span>London's best seafood boil<img src="/img/crab.svg" alt="">Louisiana style<img src="/img/crab.svg" alt="">100% halal<img src="/img/crab.svg" alt="">Snow crab legs<img src="/img/crab.svg" alt="">Family-owned<img src="/img/crab.svg" alt="">Kensal Rise<img src="/img/crab.svg" alt=""></span></div></div>
+
+    <section class="section builder-section" id="build">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="stamp kicker">Order online · collection</span>
+            <h2 class="display h-lg">What's in<br><span class="red">your boil?</span></h2>
+          </div>
+          <p>Build it your way and we'll have it ready in about 25 minutes. Pay securely with Square.</p>
+        </div>
+        <div class="builder" id="builder">
+          <div class="builder-visual">
+            <div class="pot-wrap">
+          <div class="pot" id="pot">
+            <svg class="pot-shell" viewBox="0 0 440 440" aria-hidden="true">
+              <defs>
+                <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#FAFBFC"/><stop offset=".35" stop-color="#C9CFD5"/><stop offset=".55" stop-color="#9AA3AC"/><stop offset=".8" stop-color="#E4E8EB"/><stop offset="1" stop-color="#B7BEC5"/>
+                </linearGradient>
+                <linearGradient id="handle" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#F2F4F6"/><stop offset=".5" stop-color="#A3ACB4"/><stop offset="1" stop-color="#DDE1E5"/>
+                </linearGradient>
+                <radialGradient id="wall" cx=".5" cy=".5" r=".5">
+                  <stop offset=".86" stop-color="#3A3F45"/><stop offset="1" stop-color="#7C858E"/>
+                </radialGradient>
+              </defs>
+              <ellipse cx="226" cy="232" rx="206" ry="204" fill="#000" opacity=".16" filter="blur(6px)"/>
+              <path d="M18 190 q-22 0 -22 30 q0 30 22 30" fill="none" stroke="url(#handle)" stroke-width="16" stroke-linecap="round"/>
+              <path d="M422 190 q22 0 22 30 q0 30 -22 30" fill="none" stroke="url(#handle)" stroke-width="16" stroke-linecap="round"/>
+              <circle cx="220" cy="220" r="202" fill="url(#steel)"/>
+              <circle cx="220" cy="220" r="202" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+              <circle cx="220" cy="220" r="188" fill="url(#wall)"/>
+              <path d="M70 120 A172 172 0 0 1 170 52" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="pot-inner">
+              <div class="pot-sauce" id="pot-liquid"></div>
+              <div class="pot-food" id="pot-pieces"></div>
+              <div class="sauce-glaze"></div>
+              <div class="pot-herbs"></div>
+              <div class="pot-gloss"></div>
+            </div>
+            <svg class="steam" viewBox="0 0 440 440" aria-hidden="true">
+              <path d="M170 210 q-16 -28 0 -56 q16 -28 0 -56"/>
+              <path d="M225 190 q-16 -28 0 -56 q16 -28 0 -56"/>
+              <path d="M280 214 q-16 -28 0 -56 q16 -28 0 -56"/>
+            </svg>
+          </div>
+              <span class="heat-badge" id="pot-heat" aria-hidden="true">🌶</span>
+            </div>
+            <p class="pot-caption muted small" id="pot-caption"></p>
+          </div>
+          <div>
+            <div id="builder-steps"><p class="muted">Loading today's menu…</p></div>
+            <div class="builder-bar">
+              <div>
+                <div class="builder-total" id="builder-total">£0</div>
+                <p id="builder-summary"></p>
+              </div>
+              <button class="btn" id="builder-add" type="button">Add this boil to bag</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section crack-section" id="crack">
+      <div class="wrap">
+        <span class="stamp kicker">Gloves on</span>
+        <h2 class="display h-lg">Crack it <span class="red">like a pro</span></h2>
+        <div class="crack-stage">
+          
+        <svg class="crack-svg" viewBox="-60 0 920 320" role="img" aria-label="A snow crab leg that cracks open as you move the slider">
+          <defs>
+            <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFC09B"/><stop offset=".16" stop-color="#F46C3B"/><stop offset=".5" stop-color="#DB4A20"/>
+              <stop offset=".78" stop-color="#A8320F"/><stop offset=".86" stop-color="#E8B898"/><stop offset="1" stop-color="#F7DCC6"/>
+            </linearGradient>
+            <linearGradient id="tip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9431C"/><stop offset="1" stop-color="#5E1A08"/></linearGradient>
+            <linearGradient id="meat-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FFF4EC"/><stop offset=".8" stop-color="#F8DACB"/><stop offset="1" stop-color="#EFC0AA"/>
+            </linearGradient>
+            <radialGradient id="bump" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFD2B8"/><stop offset="1" stop-color="#E0582A" stop-opacity="0"/></radialGradient>
+            <pattern id="bumps" width="16" height="13" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="2.6" fill="url(#bump)"/><circle cx="12" cy="10" r="2" fill="url(#bump)"/>
+              <circle cx="11" cy="3" r="0.9" fill="#8E260B" opacity=".45"/><circle cx="3" cy="11" r="0.8" fill="#8E260B" opacity=".4"/>
+            </pattern>
+            <filter id="soft" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter>
+            <filter id="grain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.55 0.9" numOctaves="2" seed="7" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.86  0 0 0 0 0.74  0 0 0 -3.2 1.9"/>
+            </filter>
+            <filter id="grain-dark" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.35 0.6" numOctaves="2" seed="3" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.08  0 0 0 0 0.02  0 0 0 -3.4 2.1"/>
+            </filter>
+            <clipPath id="clip-l"><path d="M80 127 C58 127 50 141 50 160 C50 179 58 193 80 193 L399 188 L405 181 L397 173 L407 164 L396 155 L406 147 L398 138 Z"/></clipPath>
+            <clipPath id="clip-r"><path d="M398 138 L700 141 C724 142 744 150 776 160 C744 170 724 178 700 179 L399 188 L405 181 L397 173 L407 164 L396 155 L406 147  Z"/></clipPath>
+          </defs>
+
+          <ellipse cx="410" cy="246" rx="330" ry="16" fill="#000" opacity=".08" filter="url(#soft)"/>
+
+          <g id="meat" style="opacity:0">
+            <rect x="-62" y="-21" width="124" height="42" rx="21" fill="url(#meat-grad)" stroke="#E7B9A3" stroke-width="2"/>
+            <path d="M-54 -13 C-30 -17 10 -9 54 -14" stroke="#E2553A" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>
+            <path d="M-50 -6 C-20 -10 20 -3 50 -7" stroke="#F08A6E" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/>
+            <path d="M-54 4 H54 M-50 11 H50" stroke="#E9C7B6" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M-46 -18 H24" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+          </g>
+          <path id="drip" d="M410 196 q-10 16 0 26 q10 -10 0 -26 z" fill="#B8360F" style="opacity:0"/>
+
+          <g id="leg-l">
+            <path d="M80 127 C58 127 50 141 50 160 C50 179 58 193 80 193 L399 188 L405 181 L397 173 L407 164 L396 155 L406 147 L398 138 Z" fill="url(#shell)"/>
+            <g clip-path="url(#clip-l)"><rect x="40" y="120" width="380" height="80" filter="url(#grain)" opacity=".55"/><rect x="40" y="120" width="380" height="80" filter="url(#grain-dark)" opacity=".45"/></g>
+            <path d="M92 139 L386 141" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45" filter="url(#soft)"/>
+            <ellipse cx="58" cy="160" rx="12" ry="30" fill="#B8401C"/>
+            <ellipse cx="55" cy="160" rx="7" ry="20" fill="#FFF3EA"/>
+            <path d="M53 147 q4 13 0 26" stroke="#F0A08A" stroke-width="2" fill="none"/>
+          </g>
+          <g id="leg-r">
+            <path d="M398 138 L700 141 C724 142 744 150 776 160 C744 170 724 178 700 179 L399 188 L405 181 L397 173 L407 164 L396 155 L406 147  Z" fill="url(#shell)"/>
+            <g clip-path="url(#clip-r)"><rect x="390" y="120" width="400" height="80" filter="url(#grain)" opacity=".55"/><rect x="390" y="120" width="400" height="80" filter="url(#grain-dark)" opacity=".45"/></g>
+            <path d="M700 141 C724 142 744 150 776 160 C744 170 724 178 700 179 Z" fill="url(#tip)" opacity=".9"/>
+            <path d="M420 149 L690 150" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".42" filter="url(#soft)"/>
+          </g>
+          <g id="joint">
+            <rect x="391" y="132" width="20" height="60" rx="9" fill="#B9411C"/>
+            
+            <path d="M401 136 v52" stroke="#7A220B" stroke-width="2" opacity=".5"/>
+          </g>
+          <path id="crack-lines" d="M399 132 L398 138 L406 147 L396 155 L407 164 L397 173 L405 181 L399 188" fill="none" stroke="#3A0E04" stroke-width="2.6" stroke-linejoin="round" style="opacity:0"/>
+
+          <g id="frags">
+            <path d="M0 0 l9 -3 l3 8 l-8 4 z" style="--x:-46px;--y:-58px;--r:-160deg"/>
+            <path d="M0 0 l7 -5 l5 6 l-6 6 z" style="--x:38px;--y:-66px;--r:140deg"/>
+            <path d="M0 0 l10 1 l-2 7 l-7 -1 z" style="--x:-62px;--y:-20px;--r:-90deg"/>
+            <path d="M0 0 l6 -6 l6 5 l-5 5 z" style="--x:58px;--y:-28px;--r:200deg"/>
+            <path d="M0 0 l8 2 l-3 7 l-6 -3 z" style="--x:-24px;--y:-80px;--r:60deg"/>
+            <path d="M0 0 l5 -4 l6 4 l-4 6 z" style="--x:20px;--y:-86px;--r:-120deg"/>
+          </g>
+          <text id="crack-pop" x="400" y="78" text-anchor="middle">CRACK!</text>
+
+          <g class="hint" id="hint-down"><path d="M400 62 v40 m-14 -14 l14 14 l14 -14"/></g>
+          <g class="hint" id="hint-up"><path d="M400 262 v-40 m-14 14 l14 -14 l14 14"/></g>
+          <g class="hint" id="hint-pull"><path d="M150 230 h-70 m14 -14 l-14 14 l14 14"/><path d="M650 230 h70 m-14 -14 l14 14 l-14 14"/></g>
+        </svg>
+          <div class="crack-controls">
+            <label for="crack-slider" class="stamp">Drag to crack</label>
+            <input type="range" id="crack-slider" min="0" max="100" value="0">
+            <button class="btn btn-outline" id="crack-play" type="button">Show me</button>
+          </div>
+        </div>
+        <ol class="crack-steps" id="crack-steps">
+          <li><b>Hold</b>Grab the leg at both ends.</li>
+          <li><b>Crack down</b>Just enough to break the top of the shell.</li>
+          <li><b>Crack back up</b>Press in the middle until it gives way.</li>
+          <li><b>Pull</b>Gently. Then straight in the sauce.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section reviews" id="reviews">
+      <div class="wrap reviews-grid">
+        <a class="rating" href="https://search.google.com/local/reviews?placeid=ChIJ9co9h-ARdkgR7SLRTBhNerY" target="_blank" rel="noopener">
+          <div class="rating-num">4.8</div>
+          <div class="stars" aria-label="Rated 4.8 out of 5">★★★★★</div>
+          <u>Read our 1,379 Google reviews</u>
+        </a>
+        <div class="quotes">
+          <figure><blockquote>“This is hands down the best seafood boil I’ve ever had in London. Discovering this restaurant has been the highlight of my week.”</blockquote><figcaption>Hana Volic · Google review</figcaption></figure>
+          <figure><blockquote>“We are from Louisiana and this is by far the best seafood boil that we have had in awhile.”</blockquote><figcaption>Alban Pillay · Google review</figcaption></figure>
+          <figure><blockquote>“The taste buds were bouncing on the way back home.”</blockquote><figcaption>@millzie_dee · Instagram</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap faq-grid">
+        <div>
+          <span class="stamp kicker">About us</span>
+          <h2 class="display h-md">Seafood boil in London, <span class="red">done properly</span></h2>
+          <p>Crab Lab is a family-owned, halal seafood boil restaurant in Kensal Rise, North West London. We cook Louisiana-style boils fresh to order: snow crab legs, lobster tails and XXL prawns with corn and potatoes, shaken in butter sauce and served with gloves.</p>
+          <p>Find us at 8 Chamberlayne Road, NW10, close to Kensal Green, Queen's Park, Ladbroke Grove and Harlesden.</p>
+        </div>
+        <div class="faq"><details open><summary>Is Crab Lab halal?</summary><p>Yes. Crab Lab is a halal seafood restaurant. If you have a question about a particular dish or drink, call us on 020 4619 7622.</p></details><details><summary>What is a seafood boil?</summary><p>A Louisiana-style feast: seafood, corn and potatoes boiled, then shaken in a bag with butter sauce and spices. You eat it with your hands, gloves on.</p></details><details><summary>Do you serve crab legs?</summary><p>Yes. Snow crab clusters come in the Seafood Boil Bag Combo, Double Trouble and both platters, and you can add extra clusters to any boil.</p></details><details><summary>How much is a seafood boil?</summary><p>Boil bags are made for one person and platters feed groups. See today's prices on our <a href="/menu.html">Today's Catch</a> menu.</p></details><details><summary>How spicy is it?</summary><p>You choose: Mild, Medium, Hot or Extra Hot. If you're not sure, go Mild or Medium. You can always ask for an extra dip on the side.</p></details><details><summary>Can I book a table?</summary><p>Yes. <a href="/reserve.html">Book a table online</a>, or call us for bigger groups.</p></details><details><summary>When are you open?</summary><p>Tuesday to Sunday, 3:30pm to 10pm. Closed Mondays.</p></details></div>
+      </div>
+    </section>
+
+    <section class="section visit" id="visit">
+      <div class="wrap visit-grid">
+        <div>
+          <span class="stamp kicker">Find us</span>
+          <h2 class="display h-lg">Come get <span class="red">messy</span></h2>
+          <p class="address">8 Chamberlayne Road<br>Kensal Rise, London NW10 3JD</p>
+          <div class="hero-actions">
+            <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=8+Chamberlayne+Road+London+NW10+3JD" target="_blank" rel="noopener">Get directions</a>
+            <a class="btn btn-outline" href="tel:+442046197622">Call 020 4619 7622</a>
+          </div>
+          <table class="hours"><caption class="sr-only">Opening hours</caption><tr data-day="1"><th>Monday</th><td>Closed</td></tr><tr data-day="2"><th>Tuesday</th><td>3:30pm – 10pm</td></tr><tr data-day="3"><th>Wednesday</th><td>3:30pm – 10pm</td></tr><tr data-day="4"><th>Thursday</th><td>3:30pm – 10pm</td></tr><tr data-day="5"><th>Friday</th><td>3:30pm – 10pm</td></tr><tr data-day="6"><th>Saturday</th><td>3:30pm – 10pm</td></tr><tr data-day="0"><th>Sunday</th><td>3:30pm – 10pm</td></tr></table>
+          <p class="open-dot" data-open-status></p>
+        </div>
+        <iframe class="map" title="Map of Crab Lab, 8 Chamberlayne Road" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=Crab+Lab,+8+Chamberlayne+Road,+London+NW10+3JD&amp;output=embed"></iframe>
+      </div>
+    </section>
+
+    <section class="section insta" id="instagram">
+      <div class="wrap">
+        <span class="stamp kicker">Fresh off the feed</span>
+        <h2 class="display h-lg">Tag us in your <span class="red">mukbangs!</span></h2>
+        <a class="insta-handle" href="https://www.instagram.com/crablabldn/" target="_blank" rel="noopener">@crablabldn</a>
+        <iframe class="insta-frame" title="Crab Lab on Instagram" loading="lazy" src="https://www.instagram.com/crablabldn/embed"></iframe>
+        <p>Filming your boil? Tag <b>@crablabldn</b> and we might feature you.</p>
+        <span class="tag-stamp stamp">#crablabldn</span>
+      </div>
     </section>
   </main>
 
-  <footer>
-    <p>A discretionary 10% service charge is added to dine-in bills. Please tell us about any allergies before ordering.</p>
-    <p>&copy; Crab Lab</p>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo"><img src="/img/crab.svg" alt="" style="filter:brightness(0) invert(1)"> CRAB LAB</div>
+          <p>Family-owned, halal, Louisiana-style seafood boils in Kensal Rise.</p>
+        </div>
+        <div>
+          <h4>Visit</h4>
+          <p>8 Chamberlayne Road<br>Kensal Rise, London NW10 3JD</p>
+          <a href="tel:+442046197622">020 4619 7622</a><br>
+          <a href="mailto:Crablabenq@gmail.com">Crablabenq@gmail.com</a>
+        </div>
+        <div>
+          <h4>Follow</h4>
+          <a href="https://www.instagram.com/crablabldn/" target="_blank" rel="noopener">Instagram</a><br>
+          <a href="https://www.tiktok.com/@crablabldn" target="_blank" rel="noopener">TikTok</a><br>
+          <a href="https://www.snapchat.com/add/crablabldn" target="_blank" rel="noopener">Snapchat</a>
+        </div>
+      </div>
+      <p class="footer-note">Food allergy or intolerance? Please tell us before you order. A discretionary 10% service charge is added to dine-in bills. &copy; Crab Lab</p>
+    </div>
   </footer>
 
-  <!-- Item options (sauce, spice, add-ons) -->
-  <dialog id="item-dialog" class="sheet">
-    <form method="dialog" id="item-form">
-      <header class="sheet-head">
-        <h3 id="item-title"></h3>
-        <button class="icon-button" value="cancel" aria-label="Close">✕</button>
-      </header>
-      <p id="item-desc" class="muted"></p>
-      <div id="item-options"></div>
-      <label class="field">
-        <span>Notes for the kitchen (optional)</span>
-        <input id="item-note" maxlength="200" placeholder="e.g. no corn">
-      </label>
-      <div class="sheet-foot">
-        <div class="qty">
-          <button type="button" id="qty-minus" aria-label="Fewer">−</button>
-          <span id="qty-value">1</span>
-          <button type="button" id="qty-plus" aria-label="More">+</button>
-        </div>
-        <button type="submit" value="add" class="button" id="item-add">Add to bag</button>
+  <dialog id="bag-dialog" class="drawer" aria-label="Your bag">
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <h2>YOUR BAG</h2>
+        <button class="icon-button" id="bag-close" aria-label="Close your bag">✕</button>
       </div>
-      <p class="error" id="item-error" role="alert"></p>
-    </form>
+      <div class="bag-empty" id="bag-empty">
+        <div><img src="/img/favicon.svg" alt=""><p><b>Your bag is empty.</b><br><a href="/#build">Build a boil</a> to get cracking.</p></div>
+      </div>
+      <ul id="bag-lines" class="bag-lines"></ul>
+      <form id="checkout-form">
+        <div class="bag-total"><span>TOTAL</span><strong id="bag-total">£0</strong></div>
+        <p class="muted small">For collection from 8 Chamberlayne Road. You'll pay securely with Square.</p>
+        <label class="field"><span>Name</span><input name="name" required maxlength="60" autocomplete="name"></label>
+        <label class="field"><span>Phone</span><input name="phone" required type="tel" autocomplete="tel" placeholder="07…"></label>
+        <button type="submit" class="btn btn-wide" id="checkout-button">Checkout</button>
+        <p class="error" id="checkout-error" role="alert"></p>
+      </form>
+    </div>
   </dialog>
-
-  <!-- Bag + checkout -->
-  <dialog id="bag-dialog" class="sheet drawer">
-    <header class="sheet-head">
-      <h3>Your bag</h3>
-      <button class="icon-button" id="bag-close" aria-label="Close">✕</button>
-    </header>
-    <ul id="bag-lines" class="bag-lines"></ul>
-    <p id="bag-empty" class="muted">Your bag is empty.</p>
-    <form id="checkout-form">
-      <div class="bag-total"><span>Total</span><strong id="bag-total">£0.00</strong></div>
-      <p class="muted small">For collection from 8 Chamberlayne Road. You'll pay securely on Square's checkout page.</p>
-      <label class="field"><span>Name</span><input name="name" required maxlength="60" autocomplete="name"></label>
-      <label class="field"><span>Phone</span><input name="phone" required type="tel" autocomplete="tel" placeholder="07…"></label>
-      <button type="submit" class="button wide" id="checkout-button">Check out with Square</button>
-      <p class="error" id="checkout-error" role="alert"></p>
-    </form>
-  </dialog>
-
-  <script src="/app.js"></script>
+  <script src="/js/common.js" defer></script>
+  <script src="/js/builder.js" defer></script>
+  <script src="/js/crack.js" defer></script>
 </body>
 </html>

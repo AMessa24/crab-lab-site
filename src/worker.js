@@ -20,6 +20,7 @@ const HIDDEN_SECTIONS = ["Items"];
 const MENU_CACHE_SECONDS = 300; // menu changes in Square show on the site within 5 minutes
 const PREP_TIME = "PT25M"; // how long Square tells customers the order takes
 const MAX_QTY = 20;
+const MAX_ADDON_QTY = 10;
 
 export default {
   async fetch(request, env, ctx) {
@@ -226,17 +227,27 @@ async function handleCheckout(request, env, url) {
     const qty = Number(line.quantity);
     if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) throw new UserError("Invalid quantity.");
 
-    const chosen = Array.isArray(line.modifiers) ? line.modifiers.map(String) : [];
+    // Modifiers come as ids ("abc") or { id, quantity } for add-ons like "2 × lobster tail".
+    const chosen = new Map();
+    for (const m of Array.isArray(line.modifiers) ? line.modifiers : []) {
+      const id = String(typeof m === "object" && m ? m.id : m);
+      const q = typeof m === "object" && m ? Number(m.quantity ?? 1) : 1;
+      if (!Number.isInteger(q) || q < 1 || q > MAX_ADDON_QTY) throw new UserError("Invalid add-on quantity.");
+      chosen.set(id, (chosen.get(id) || 0) + q);
+    }
     const modifiers = [];
     for (const group of item.optionGroups) {
-      const picked = group.options.filter((o) => chosen.includes(o.id));
+      const picked = group.options.filter((o) => chosen.has(o.id));
       if (group.required && picked.length !== 1) {
         throw new UserError(`Please choose a ${group.name.toLowerCase()} for ${item.name}.`);
       }
       if (group.single && picked.length > 1) throw new UserError(`Pick one ${group.name.toLowerCase()} for ${item.name}.`);
-      modifiers.push(...picked.map((o) => ({ catalog_object_id: o.id, quantity: "1" })));
+      for (const o of picked) {
+        const q = group.single ? 1 : chosen.get(o.id);
+        modifiers.push({ catalog_object_id: o.id, quantity: String(q) });
+      }
     }
-    if (modifiers.length !== new Set(chosen).size) {
+    if (modifiers.length !== chosen.size) {
       throw new UserError(`Some options aren't available for ${item.name}. Please refresh.`);
     }
 

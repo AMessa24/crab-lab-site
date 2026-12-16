@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today's Catch | Crab Lab menu · Halal seafood boil, Kensal Rise</title>
+  <meta name="description" content="Crab Lab's menu: boil bags, platters, sauces, spice levels, extras, sides and drinks. Halal Louisiana-style seafood boils in Kensal Rise.">
+  <meta name="theme-color" content="#CD1C1C">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/norwester-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/pages.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="/" class="logo" aria-label="Crab Lab home"><img src="/img/favicon.svg" alt=""><span>CRAB LAB</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#build">Build a boil</a>
+        <a href="/menu.html" aria-current="page">Today's catch</a>
+        <a href="/reserve.html">Book a table</a>
+        <a href="/#visit">Find us</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>
+        <button class="bag-button" type="button" aria-label="Open your bag">Bag <span class="bag-count" data-bag-count>0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="catch-hero">
+      <h1 class="display h-xl">Today's catch</h1>
+      <p>Everything's made fresh to order. Pick a bag, choose your sauce, set the heat, then throw in whatever you like.</p>
+    </section>
+    <div id="catch"><p class="muted" style="text-align:center">Loading today's menu…</p></div>
+    <div class="catch-cta">
+      <a class="btn" href="/#build">Order online · build your boil</a>
+      <a class="btn btn-outline" href="/reserve.html">Book a table</a>
+    </div>
+    <p class="catch-note">Prices and availability come straight from our kitchen system, so if it says sold out, it's gone for today. Food allergy or intolerance? Please tell us before you order. A discretionary 10% service charge is added to dine-in bills.</p>
+    <div style="height:5rem"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo"><img src="/img/crab.svg" alt="" style="filter:brightness(0) invert(1)"> CRAB LAB</div>
+          <p>Family-owned, halal, Louisiana-style seafood boils in Kensal Rise.</p>
+        </div>
+        <div>
+          <h4>Visit</h4>
+          <p>8 Chamberlayne Road<br>Kensal Rise, London NW10 3JD</p>
+          <a href="tel:+442046197622">020 4619 7622</a><br>
+          <a href="mailto:Crablabenq@gmail.com">Crablabenq@gmail.com</a>
+        </div>
+        <div>
+          <h4>Follow</h4>
+          <a href="https://www.instagram.com/crablabldn/" target="_blank" rel="noopener">Instagram</a><br>
+          <a href="https://www.tiktok.com/@crablabldn" target="_blank" rel="noopener">TikTok</a><br>
+          <a href="https://www.snapchat.com/add/crablabldn" target="_blank" rel="noopener">Snapchat</a>
+        </div>
+      </div>
+      <p class="footer-note">Food allergy or intolerance? Please tell us before you order. A discretionary 10% service charge is added to dine-in bills. &copy; Crab Lab</p>
+    </div>
+  </footer>
+
+  <dialog id="bag-dialog" class="drawer" aria-label="Your bag">
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <h2>YOUR BAG</h2>
+        <button class="icon-button" id="bag-close" aria-label="Close your bag">✕</button>
+      </div>
+      <div class="bag-empty" id="bag-empty">
+        <div><img src="/img/favicon.svg" alt=""><p><b>Your bag is empty.</b><br><a href="/#build">Build a boil</a> to get cracking.</p></div>
+      </div>
+      <ul id="bag-lines" class="bag-lines"></ul>
+      <form id="checkout-form">
+        <div class="bag-total"><span>TOTAL</span><strong id="bag-total">£0</strong></div>
+        <p class="muted small">For collection from 8 Chamberlayne Road. You'll pay securely with Square.</p>
+        <label class="field"><span>Name</span><input name="name" required maxlength="60" autocomplete="name"></label>
+        <label class="field"><span>Phone</span><input name="phone" required type="tel" autocomplete="tel" placeholder="07…"></label>
+        <button type="submit" class="btn btn-wide" id="checkout-button">Checkout</button>
+        <p class="error" id="checkout-error" role="alert"></p>
+      </form>
+    </div>
+  </dialog>
+  <script src="/js/common.js" defer></script>
+  <script src="/js/catch.js" defer></script>
+</body>
+</html>
