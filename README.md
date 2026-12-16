@@ -46,3 +46,9 @@ CONTACT_TO (wrangler.jsonc) through Resend. Reply goes straight to the person wh
 Needs: a free Resend account, the domain send.crablabldn.com verified in Resend, and the
 RESEND_API_KEY secret in Cloudflare. Job roles are listed in tools/build_pages.py (ROLES) /
 contact.html.
+
+## SEO
+- Each page has a title, description, canonical URL and social share tags (built in tools/build_pages.py).
+- Home page carries Restaurant data (address, hours, phone, menu, booking) for Google. Update the hours there if they change.
+- /menu is written out by the server with today's menu from Square, plus Menu data for search engines.
+- robots.txt and sitemap.xml are in public/. Share image: public/img/share.jpg.

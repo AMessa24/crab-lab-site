@@ -19,10 +19,11 @@
 .crack-word { position: relative; display: inline-block; cursor: pointer; }
 .crack-word .half { display: block; transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .crack-word .half + .half { position: absolute; inset: 0; }
+.crack-word .half[data-t]::before { content: attr(data-t); }
 .crack-word .half:first-child { clip-path: polygon(0 0, 52% 0, 47% 30%, 55% 52%, 46% 74%, 52% 100%, 0 100%); }
-.crack-word .half:last-child { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 46% 74%, 55% 52%, 47% 30%); }
+.crack-word .half:nth-child(2) { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 46% 74%, 55% 52%, 47% 30%); }
 .crack-word.cracked .half:first-child { transform: translate(-0.045em, 0.03em) rotate(-2.4deg); }
-.crack-word.cracked .half:last-child { transform: translate(0.045em, -0.01em) rotate(2deg); }
+.crack-word.cracked .half:nth-child(2) { transform: translate(0.045em, -0.01em) rotate(2deg); }
 .crack-seam { position: absolute; inset: -4% 0; width: 100%; height: 108%; overflow: visible; pointer-events: none; opacity: 0; }
 .crack-seam path { fill: none; stroke: #4A0606; stroke-width: 4; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 400; stroke-dashoffset: 400; }
 .crack-word.cracked .crack-seam { opacity: 1; }

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /thanks
+
+Sitemap: https://crablabldn.com/sitemap.xml

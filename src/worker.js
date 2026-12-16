@@ -57,6 +57,10 @@ export default {
       if (url.pathname.startsWith("/api/")) {
         return json({ error: "Not found" }, 404);
       }
+      if ((url.pathname === "/menu" || url.pathname === "/menu.html") && request.method === "GET") {
+        if (url.pathname === "/menu.html") return Response.redirect(new URL("/menu", url).toString(), 301);
+        return await menuPage(request, env, ctx);
+      }
     } catch (err) {
       console.error(err);
       if (err instanceof UserError) return json({ error: err.message }, 400);
@@ -70,6 +74,56 @@ export default {
 class UserError extends Error {}
 
 /* ---------------- Menu ---------------- */
+
+// The Menu page, with today's menu already written into the HTML so Google can read it
+// (the page's script then redraws it as normal), plus menu data for search engines.
+async function menuPage(request, env, ctx) {
+  const page = await env.ASSETS.fetch(new Request(new URL("/menu", request.url), request));
+  if (!page.ok) return page;
+  let menu;
+  try {
+    menu = await (await handleMenu(request, env, ctx)).clone().json();
+  } catch (err) {
+    console.error(err);
+    return page;
+  }
+  const money = (p) => `£${(p / 100).toFixed(p % 100 ? 2 : 0)}`;
+  const price = (i) => i.variations.map((v) => `${v.name ? v.name + " " : ""}${money(v.price)}`).join(" / ");
+  const html = menu.sections
+    .map((sec) => `<div><h2>${escHtml(sec.name)}</h2><ul class="catch-list">${sec.items
+      .map((i) => `<li><span>${escHtml(i.name)}${i.description ? `<small>${escHtml(i.description)}</small>` : ""}</span><span class="price">${price(i)}</span></li>`)
+      .join("")}</ul></div>`)
+    .join("");
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Menu",
+    name: "Crab Lab menu",
+    url: "https://crablabldn.com/menu",
+    inLanguage: "en-GB",
+    hasMenuSection: menu.sections.map((sec) => ({
+      "@type": "MenuSection",
+      name: sec.name,
+      hasMenuItem: sec.items.map((i) => ({
+        "@type": "MenuItem",
+        name: i.name,
+        ...(i.description ? { description: i.description } : {}),
+        offers: { "@type": "Offer", price: (i.variations[0].price / 100).toFixed(2), priceCurrency: "GBP" },
+      })),
+    })),
+  };
+  const ldText = JSON.stringify(ld).replace(/</g, "\\u003c");
+  const res = new HTMLRewriter()
+    .on("#catch", { element(e) { e.setInnerContent(`<div class="catch-more">${html}</div>`, { html: true }); } })
+    .on("head", { element(e) { e.append(`<script type="application/ld+json">${ldText}</script>`, { html: true }); } })
+    .transform(page);
+  const out = new Response(res.body, res);
+  out.headers.set("Cache-Control", "public, max-age=300");
+  return out;
+}
+
+function escHtml(v) {
+  return String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
 async function handleMenu(request, env, ctx) {
   const cache = caches.default;
