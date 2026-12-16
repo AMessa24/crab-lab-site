@@ -39,3 +39,10 @@ Cut-out ingredient photos used by the build-a-boil pot. To swap one, replace the
 with a new transparent image of the same name (crab-1, crab-2, lobster, prawn, corn, lemon,
 potato-1, potato-2, egg, sausage-1..3, mussel). These came from images found online: replace them with your
 own photos or properly licensed ones before launch.
+
+## Contact forms (contact.html)
+General, Careers (with CV upload) and Press & collabs forms post to /api/contact, which emails
+CONTACT_TO (wrangler.jsonc) through Resend. Reply goes straight to the person who wrote in.
+Needs: a free Resend account, the domain send.crablabldn.com verified in Resend, and the
+RESEND_API_KEY secret in Cloudflare. Job roles are listed in tools/build_pages.py (ROLES) /
+contact.html.

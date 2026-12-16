@@ -48,6 +48,7 @@
         <div class="catch-step">
           <h2><span class="num">1</span><span>Pick your<br>bag</span></h2>
           <ul class="catch-list">${combos.map((c) => row(c, true)).join("")}</ul>
+          <p class="catch-note">Our prawns come shell-on and <b>are not deveined</b>. Peeling is half the fun, and you can devein them as you go.</p>
           ${arrow}
         </div>
         <div class="catch-step">

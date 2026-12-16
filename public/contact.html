@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Crab Lab | Enquiries, careers, press & collaborations</title>
+  <meta name="description" content="Get in touch with Crab Lab in Kensal Rise: general enquiries, job applications and press or collaboration requests.">
+  <meta name="theme-color" content="#CD1C1C">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/norwester-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/pages.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="/" class="logo" aria-label="Crab Lab home"><img src="/img/favicon.svg" alt=""><span>CRAB LAB</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#build">Order now</a>
+        <a href="/menu.html">Menu</a>
+        <a href="/reserve.html">Book a table</a>
+        <a href="/#visit">Find us</a>
+        <a href="/contact.html" aria-current="page">Contact</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>
+        <button class="bag-button" type="button" aria-label="Open your bag">Bag <span class="bag-count" data-bag-count>0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap contact-grid">
+      <div>
+        <span class="stamp kicker">Contact · careers · press</span>
+        <h1 class="display h-lg">Get in <span class="red">touch</span></h1>
+        <p class="contact-intro">Questions, feedback, a big group, or want to join the team? Pick a form, or just drop us an email.</p>
+        <div class="direct">
+          <h2 class="step-title">Rather just email?</h2>
+          <a class="direct-link" href="mailto:mel@crablabldn.com">mel@crablabldn.com</a>
+          <a class="direct-link" href="tel:+442046197622">020 4619 7622</a>
+          <a class="direct-link" href="https://www.instagram.com/crablabldn/" target="_blank" rel="noopener">DM us @crablabldn</a>
+          <p class="muted small">Want to book a table? <a href="/reserve.html">Book online</a>. Ordering food? <a href="/#build">Order now</a>.</p>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-tabs" role="tablist">
+          <button role="tab" class="tab" data-tab="general" aria-selected="true">General</button>
+          <button role="tab" class="tab" data-tab="careers" aria-selected="false">Careers</button>
+          <button role="tab" class="tab" data-tab="press" aria-selected="false">Press &amp; collabs</button>
+        </div>
+
+        <form class="contact-form" id="form-general" data-form="general" novalidate>
+          <input type="hidden" name="form" value="general"><input type="hidden" name="started" value="">
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field-row">
+            <label class="field"><span>Name</span><input name="name" required maxlength="80" autocomplete="name"></label>
+            <label class="field"><span>Email</span><input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Phone <em>(optional)</em></span><input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+            <label class="field"><span>What's it about?</span>
+              <select name="topic"><option>General question</option><option>Feedback</option><option>Allergies &amp; dietary</option><option>Large group or party</option><option>Lost property</option><option>Something else</option></select>
+            </label>
+          </div>
+          <label class="field"><span>Message</span><textarea name="message" rows="6" required maxlength="5000"></textarea></label>
+          <button class="btn btn-wide" type="submit">Send message</button>
+          <p class="form-status" role="status"></p>
+        </form>
+
+        <form class="contact-form" id="form-careers" data-form="careers" hidden novalidate>
+          <input type="hidden" name="form" value="careers"><input type="hidden" name="started" value="">
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <p class="muted">Join the Crab Lab crew. Tell us a bit about you and attach your CV.</p>
+          <div class="field-row">
+            <label class="field"><span>Name</span><input name="name" required maxlength="80" autocomplete="name"></label>
+            <label class="field"><span>Email</span><input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Phone</span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+            <label class="field"><span>Role you're applying for</span>
+              <select name="role" required><option value="">Choose a role…</option><option>Front of house (server / host)</option><option>Kitchen (cook)</option><option>Kitchen porter</option><option>Shift supervisor</option><option>Packing & takeaway</option><option>Something else</option></select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Availability</span>
+              <select name="hours"><option>Full-time</option><option>Part-time</option><option>Weekends only</option><option>Evenings only</option><option>Flexible</option></select>
+            </label>
+            <fieldset class="field radio-field"><legend>Right to work in the UK?</legend>
+              <label><input type="radio" name="right_to_work" value="Yes" required> Yes</label>
+              <label><input type="radio" name="right_to_work" value="No"> No</label>
+            </fieldset>
+          </div>
+          <label class="field"><span>A bit about you <em>(optional)</em></span><textarea name="message" rows="4" maxlength="5000" placeholder="Experience, when you could start, anything else"></textarea></label>
+          <label class="file-drop">
+            <input type="file" name="cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+            <span class="file-drop-label"><b>Upload your CV</b><span class="muted small">PDF or Word, up to 5 MB</span></span>
+          </label>
+          <button class="btn btn-wide" type="submit">Send application</button>
+          <p class="form-status" role="status"></p>
+        </form>
+
+        <form class="contact-form" id="form-press" data-form="press" hidden novalidate>
+          <input type="hidden" name="form" value="press"><input type="hidden" name="started" value="">
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <p class="muted">Press, creators, brands and events: we'd love to hear your idea.</p>
+          <div class="field-row">
+            <label class="field"><span>Name</span><input name="name" required maxlength="80" autocomplete="name"></label>
+            <label class="field"><span>Email</span><input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Organisation or @handle</span><input name="organisation" maxlength="120"></label>
+            <label class="field"><span>What kind of enquiry?</span>
+              <select name="enquiry"><option>Press</option><option>Creator / influencer</option><option>Brand collaboration</option><option>Events &amp; catering</option><option>Something else</option></select>
+            </label>
+          </div>
+          <label class="field"><span>Link <em>(optional)</em></span><input name="link" type="url" maxlength="300" placeholder="Instagram, TikTok, website or article"></label>
+          <label class="field"><span>Your idea</span><textarea name="message" rows="6" required maxlength="5000"></textarea></label>
+          <button class="btn btn-wide" type="submit">Send enquiry</button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo"><img src="/img/crab.svg" alt="" style="filter:brightness(0) invert(1)"> CRAB LAB</div>
+          <p>Family-owned, halal, Louisiana-style seafood boils in Kensal Rise.</p>
+        </div>
+        <div>
+          <h4>Visit</h4>
+          <p>8 Chamberlayne Road<br>Kensal Rise, London NW10 3JD</p>
+          <a href="tel:+442046197622">020 4619 7622</a><br>
+          <a href="mailto:Crablabenq@gmail.com">Crablabenq@gmail.com</a>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <a href="/contact.html">Contact us</a><br>
+          <a href="/contact.html#careers">Careers</a><br>
+          <a href="/contact.html#press">Press &amp; collabs</a>
+        </div>
+        <div>
+          <h4>Follow</h4>
+          <a href="https://www.instagram.com/crablabldn/" target="_blank" rel="noopener">Instagram</a><br>
+          <a href="https://www.tiktok.com/@crablabldn" target="_blank" rel="noopener">TikTok</a><br>
+          <a href="https://www.snapchat.com/add/crablabldn" target="_blank" rel="noopener">Snapchat</a>
+        </div>
+      </div>
+      <p class="footer-note">Food allergy or intolerance? Please tell us before you order. A discretionary 10% service charge is added to dine-in bills. &copy; Crab Lab</p>
+    </div>
+  </footer>
+
+  <dialog id="bag-dialog" class="drawer" aria-label="Your bag">
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <h2>YOUR BAG</h2>
+        <button class="icon-button" id="bag-close" aria-label="Close your bag">✕</button>
+      </div>
+      <div class="bag-empty" id="bag-empty">
+        <div><img src="/img/favicon.svg" alt=""><p><b>Your bag is empty.</b><br><a href="/#build">Order now</a> to get cracking.</p></div>
+      </div>
+      <ul id="bag-lines" class="bag-lines"></ul>
+      <form id="checkout-form">
+        <div class="bag-total"><span>TOTAL</span><strong id="bag-total">£0</strong></div>
+        <p class="muted small">For collection from 8 Chamberlayne Road. Every order is cooked fresh (about 35 minutes). You'll pay securely with Square.</p>
+        <label class="field"><span>Collection time</span><select name="pickup" id="pickup" required><option value="">Loading times…</option></select></label>
+        <label class="field"><span>Name</span><input name="name" required maxlength="60" autocomplete="name"></label>
+        <label class="field"><span>Phone</span><input name="phone" required type="tel" autocomplete="tel" placeholder="07…"></label>
+        <button type="submit" class="btn btn-wide" id="checkout-button">Checkout</button>
+        <p class="error" id="checkout-error" role="alert"></p>
+      </form>
+    </div>
+  </dialog>
+  <script src="/js/common.js" defer></script>
+  <script src="/js/contact.js" defer></script>
+</body>
+</html>

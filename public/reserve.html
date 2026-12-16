@@ -20,6 +20,7 @@
         <a href="/menu.html">Menu</a>
         <a href="/reserve.html" aria-current="page">Book a table</a>
         <a href="/#visit">Find us</a>
+        <a href="/contact.html">Contact</a>
       </nav>
       <div style="display:flex;align-items:center;gap:.8rem">
         <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>
@@ -34,7 +35,7 @@
         <span class="stamp kicker">Reservations</span>
         <h1 class="display h-lg">Book a<br>table</h1>
         <ul class="book-points">
-          <li>Tuesday to Sunday, 3:30pm to 10pm. Closed Mondays.</li>
+          <li>Tue–Thu &amp; Sun, 3:30pm to 9pm. Fri &amp; Sat, 3:30pm to 9:30pm. Closed Mondays.</li>
           <li>Booking for a big group or a celebration? Call us on <a href="tel:+442046197622">020 4619 7622</a>.</li>
           <li>Walk-ins are welcome when we have space.</li>
           <li>A discretionary 10% service charge is added to dine-in bills.</li>
@@ -75,6 +76,12 @@
           <a href="mailto:Crablabenq@gmail.com">Crablabenq@gmail.com</a>
         </div>
         <div>
+          <h4>Get in touch</h4>
+          <a href="/contact.html">Contact us</a><br>
+          <a href="/contact.html#careers">Careers</a><br>
+          <a href="/contact.html#press">Press &amp; collabs</a>
+        </div>
+        <div>
           <h4>Follow</h4>
           <a href="https://www.instagram.com/crablabldn/" target="_blank" rel="noopener">Instagram</a><br>
           <a href="https://www.tiktok.com/@crablabldn" target="_blank" rel="noopener">TikTok</a><br>
@@ -97,7 +104,8 @@
       <ul id="bag-lines" class="bag-lines"></ul>
       <form id="checkout-form">
         <div class="bag-total"><span>TOTAL</span><strong id="bag-total">£0</strong></div>
-        <p class="muted small">For collection from 8 Chamberlayne Road. You'll pay securely with Square.</p>
+        <p class="muted small">For collection from 8 Chamberlayne Road. Every order is cooked fresh (about 35 minutes). You'll pay securely with Square.</p>
+        <label class="field"><span>Collection time</span><select name="pickup" id="pickup" required><option value="">Loading times…</option></select></label>
         <label class="field"><span>Name</span><input name="name" required maxlength="60" autocomplete="name"></label>
         <label class="field"><span>Phone</span><input name="phone" required type="tel" autocomplete="tel" placeholder="07…"></label>
         <button type="submit" class="btn btn-wide" id="checkout-button">Checkout</button>

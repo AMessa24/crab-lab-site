@@ -170,7 +170,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--ink); color: var(--white); padding: 3.5rem 0 2.5rem; }
-.footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2rem; }
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2rem; }
 .footer-grid h4 { margin: 0 0 0.6rem; font-family: var(--font-step); font-size: 0.85rem; color: var(--pop); text-transform: uppercase; }
 .footer-grid p, .footer-grid a { margin: 0 0 0.35rem; color: #D9D9D9; text-decoration: none; }
 .footer-grid a:hover { color: var(--white); }

@@ -2,13 +2,17 @@
 //
 //   GET  /api/health    quick check that the server is running
 //   GET  /api/menu      the online menu, read live from your Square catalogue
+//   GET  /api/slots     collection times customers can choose, from your Square opening hours
 //   POST /api/checkout  turns the customer's bag into a Square checkout link
+//   POST /api/contact   contact, careers (with CV) and press forms, emailed to you via Resend
 //
 // Settings (Cloudflare dashboard > crab-lab-site > Settings > Variables and Secrets):
 //   SQUARE_ACCESS_TOKEN  (Secret)  your Square access token. Never put this in the code.
 //   SQUARE_LOCATION_ID   (Text)    set in wrangler.jsonc
 //   SQUARE_ENV           (Text)    "production" or "sandbox", set in wrangler.jsonc
-//   ALLOW_CLOSED_ORDERS  (Text)    set to "true" only while testing outside opening hours
+//   RESEND_API_KEY       (Secret)  from resend.com, lets the forms send email
+//   CONTACT_TO           (Text)    where form messages go, set in wrangler.jsonc
+//   MAIL_FROM            (Text)    the "from" address, on your verified Resend domain
 
 const SQUARE_VERSION = "2025-01-23";
 
@@ -16,9 +20,15 @@ const SQUARE_VERSION = "2025-01-23";
 const ONLINE_MENU_NAME = "Online Menu";
 // Sections inside it that should never show on the website.
 const HIDDEN_SECTIONS = ["Items"];
+// Items from hidden sections the website still sells as add-ons (matched by name in Square).
+const SERVICE_ITEMS = ["deveining"];
 
 const MENU_CACHE_SECONDS = 300; // menu changes in Square show on the site within 5 minutes
-const PREP_TIME = "PT25M"; // how long Square tells customers the order takes
+// Collection times
+const PREP_MINUTES = 35;        // how long an order takes to cook
+const SLOT_MINUTES = 15;        // collection times every 15 minutes
+const LAST_SLOT_BEFORE_CLOSE = 15; // last collection 15 minutes before closing
+const DAYS_AHEAD = 3;          // how many open days customers can order ahead for
 const MAX_QTY = 20;
 const MAX_ADDON_QTY = 10;
 
@@ -33,8 +43,14 @@ export default {
       if (url.pathname === "/api/menu" && request.method === "GET") {
         return await handleMenu(request, env, ctx);
       }
+      if (url.pathname === "/api/slots" && request.method === "GET") {
+        return json(await collectionSlots(env), 200, { "Cache-Control": "no-store" });
+      }
       if (url.pathname === "/api/checkout" && request.method === "POST") {
         return await handleCheckout(request, env, url);
+      }
+      if (url.pathname === "/api/contact" && request.method === "POST") {
+        return await handleContact(request, env);
       }
       if (url.pathname.startsWith("/api/")) {
         return json({ error: "Not found" }, 404);
@@ -125,6 +141,16 @@ function buildMenu(objects, env) {
           .filter((item) => item.variations.length > 0),
       }))
       .filter((s) => s.items.length > 0),
+    services: objects
+      .filter(
+        (o) =>
+          o.type === "ITEM" &&
+          !o.item_data.is_archived &&
+          availableHere(o) &&
+          SERVICE_ITEMS.includes(o.item_data.name.trim().toLowerCase())
+      )
+      .map((item) => shapeItem(item, byId, locationId, availableHere))
+      .filter((item) => item.variations.length > 0),
   };
 }
 
@@ -204,15 +230,23 @@ async function handleCheckout(request, env, url) {
   if (!Array.isArray(body.items) || body.items.length === 0) throw new UserError("Your bag is empty.");
   if (body.items.length > 30) throw new UserError("That's a big order! Please call us to place it.");
 
-  if (env.ALLOW_CLOSED_ORDERS !== "true") {
-    const open = await isOpenNow(env);
-    if (!open) throw new UserError("Sorry, we're closed right now. Online orders open during our opening hours.");
+  // Collection time: "asap" (only while open) or one of the offered slots.
+  const slots = await collectionSlots(env);
+  const wanted = String(body.pickup || "");
+  let fulfilmentTime;
+  if (wanted === "asap") {
+    if (!slots.asap) throw new UserError("We're not taking ASAP orders right now. Please choose a collection time.");
+    fulfilmentTime = { schedule_type: "ASAP", prep_time_duration: `PT${PREP_MINUTES}M` };
+  } else {
+    const slot = slots.slots.find((s) => s.value === wanted);
+    if (!slot) throw new UserError("That collection time isn't available any more. Please choose another.");
+    fulfilmentTime = { schedule_type: "SCHEDULED", pickup_at: slot.utc, prep_time_duration: `PT${PREP_MINUTES}M` };
   }
 
   // Check every item against the live menu, so prices can't be changed in the browser.
   const menu = buildMenu(await loadCatalog(env), env);
   const variationIndex = new Map();
-  for (const section of menu.sections) {
+  for (const section of [...menu.sections, { items: menu.services || [] }]) {
     for (const item of section.items) {
       for (const v of item.variations) variationIndex.set(v.id, { item, variation: v });
     }
@@ -273,8 +307,7 @@ async function handleCheckout(request, env, url) {
             state: "PROPOSED",
             pickup_details: {
               recipient: { display_name: name, phone_number: phone },
-              schedule_type: "ASAP",
-              prep_time_duration: PREP_TIME,
+              ...fulfilmentTime,
             },
           },
         ],
@@ -288,27 +321,197 @@ async function handleCheckout(request, env, url) {
   return json({ url: data.payment_link.url });
 }
 
-// Uses the opening hours saved on your Square location.
-async function isOpenNow(env) {
+// Collection times, worked out from the opening hours saved on your Square location.
+async function collectionSlots(env) {
   const { location } = await square(env, `/v2/locations/${env.SQUARE_LOCATION_ID}`);
+  const tz = location.timezone || "Europe/London";
   const periods = location.business_hours?.periods || [];
-  const now = new Date();
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: location.timezone || "Europe/London",
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    })
-      .formatToParts(now)
+  const now = Date.now();
+  const earliest = now + PREP_MINUTES * 60_000;
+  const today = londonParts(now, tz);
+  const slots = [];
+  let asap = false;
+  let openDays = 0;
+
+  for (let d = 0; d < 14 && openDays < DAYS_AHEAD; d++) {
+    const date = addDays(today.date, d);
+    const weekday = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }).toUpperCase().slice(0, 3);
+    const dayPeriods = periods.filter((p) => p.day_of_week === weekday);
+    if (!dayPeriods.length) continue;
+    let added = 0;
+    for (const p of dayPeriods) {
+      const open = toUtc(date, p.start_local_time, tz);
+      const close = toUtc(date, p.end_local_time, tz);
+      const last = close - LAST_SLOT_BEFORE_CLOSE * 60_000;
+      if (d === 0 && now >= open && earliest <= last) asap = true;
+      // First slot: opening time + cooking time (or now + cooking time), rounded up to the next 15 minutes
+      let t = Math.max(open + PREP_MINUTES * 60_000, earliest);
+      t = Math.ceil(t / (SLOT_MINUTES * 60_000)) * SLOT_MINUTES * 60_000;
+      for (; t <= last; t += SLOT_MINUTES * 60_000) {
+        const local = londonParts(t, tz);
+        slots.push({
+          value: `${local.date}T${local.time}`,
+          utc: new Date(t).toISOString(),
+          day: d === 0 ? "Today" : d === 1 ? "Tomorrow" : new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }),
+          label: local.label,
+        });
+        added++;
+      }
+    }
+    if (added) openDays++;
+  }
+  return { asap, prepMinutes: PREP_MINUTES, slots };
+}
+
+function londonParts(ms, tz) {
+  const f = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date(ms))
       .map((p) => [p.type, p.value])
   );
-  const day = parts.weekday.toUpperCase().slice(0, 3);
-  const time = `${parts.hour}:${parts.minute}:00`;
-  return periods.some(
-    (p) => p.day_of_week === day && time >= p.start_local_time && time < p.end_local_time
-  );
+  const h = Number(f.hour);
+  const label = `${((h + 11) % 12) + 1}:${f.minute}${h < 12 ? "am" : "pm"}`;
+  return { date: `${f.year}-${f.month}-${f.day}`, time: `${f.hour}:${f.minute}`, label };
+}
+
+function addDays(date, n) {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// A local date + time in the restaurant's timezone, as a UTC timestamp (handles BST/GMT).
+function toUtc(date, time, tz) {
+  const [y, m, d] = date.split("-").map(Number);
+  const [hh, mm] = time.split(":").map(Number);
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  const p = londonParts(guess, tz);
+  const shown = Date.UTC(...p.date.split("-").map((v, i) => (i === 1 ? Number(v) - 1 : Number(v))), ...p.time.split(":").map(Number));
+  return guess - (shown - guess);
+}
+
+/* ---------------- Contact forms ---------------- */
+
+const FORMS = {
+  general: "General enquiry",
+  careers: "Job application",
+  press: "Press & collaborations",
+};
+const CV_TYPES = {
+  "application/pdf": "pdf",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+};
+const MAX_CV_BYTES = 5 * 1024 * 1024;
+
+async function handleContact(request, env) {
+  const type = request.headers.get("content-type") || "";
+  if (!type.includes("multipart/form-data")) throw new UserError("Invalid request.");
+  if (Number(request.headers.get("content-length") || 0) > MAX_CV_BYTES + 200_000) {
+    throw new UserError("That file is too big. Please upload a CV under 5 MB.");
+  }
+  const form = await request.formData();
+  const get = (k, max = 200) => String(form.get(k) || "").trim().slice(0, max);
+
+  const kind = get("form", 20);
+  if (!FORMS[kind]) throw new UserError("Invalid form.");
+
+  // Spam guards: a hidden field people never fill in, and forms sent impossibly fast.
+  if (get("website")) return json({ ok: true });
+  const started = Number(get("started", 20));
+  if (started && Date.now() - started < 2500) return json({ ok: true });
+
+  const name = get("name", 80);
+  const email = get("email", 120);
+  const phone = get("phone", 30);
+  const message = get("message", 5000);
+  if (!name) throw new UserError("Please enter your name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new UserError("Please enter a valid email address.");
+
+  const rows = [["Name", name], ["Email", email]];
+  if (phone) rows.push(["Phone", phone]);
+  let subject = "";
+  const attachments = [];
+
+  if (kind === "general") {
+    const topic = get("topic", 60) || "General";
+    if (!message) throw new UserError("Please write a message.");
+    rows.push(["Topic", topic]);
+    subject = `${topic}: message from ${name}`;
+  }
+
+  if (kind === "careers") {
+    const role = get("role", 60);
+    const hours = get("hours", 60);
+    const rtw = get("right_to_work", 10);
+    if (!role) throw new UserError("Please choose the role you're applying for.");
+    if (!rtw) throw new UserError("Please tell us if you have the right to work in the UK.");
+    rows.push(["Role", role], ["Availability", hours || "Not given"], ["Right to work in the UK", rtw]);
+    const cv = form.get("cv");
+    if (!cv || typeof cv === "string" || !cv.size) throw new UserError("Please attach your CV.");
+    if (cv.size > MAX_CV_BYTES) throw new UserError("That file is too big. Please upload a CV under 5 MB.");
+    const ext = CV_TYPES[cv.type] || (/\.(pdf|docx?)$/i.exec(cv.name || "") || [])[1];
+    if (!ext) throw new UserError("Please upload your CV as a PDF or Word document.");
+    const safeName = `CV - ${name.replace(/[^\w .-]/g, "").trim() || "applicant"}.${String(ext).toLowerCase()}`;
+    attachments.push({ filename: safeName, content: toBase64(await cv.arrayBuffer()) });
+    subject = `Job application: ${role} – ${name}`;
+  }
+
+  if (kind === "press") {
+    const what = get("enquiry", 60) || "Collaboration";
+    const org = get("organisation", 120);
+    const link = get("link", 300);
+    if (!message) throw new UserError("Please tell us a bit about your idea.");
+    rows.push(["Enquiry", what]);
+    if (org) rows.push(["Organisation / handle", org]);
+    if (link) rows.push(["Link", link]);
+    subject = `${what}: ${org || name}`;
+  }
+
+  if (message) rows.push(["Message", message]);
+
+  await sendMail(env, {
+    subject: `[Crab Lab website] ${subject}`,
+    replyTo: email,
+    rows,
+    title: FORMS[kind],
+    attachments,
+  });
+  return json({ ok: true });
+}
+
+async function sendMail(env, { subject, replyTo, rows, title, attachments }) {
+  if (!env.RESEND_API_KEY) throw new Error("RESEND_API_KEY is not set");
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
+    <h2 style="color:#CD1C1C;margin:0 0 12px">${esc(title)}</h2>
+    <table cellpadding="6" style="border-collapse:collapse">${rows
+      .map(([k, v]) => `<tr><td style="vertical-align:top;color:#666;white-space:nowrap"><b>${esc(k)}</b></td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`)
+      .join("")}</table>
+    <p style="color:#888;font-size:13px">Sent from the form on your website. Hit reply to answer ${esc(rows[0][1])} directly.</p></div>`;
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.MAIL_FROM,
+      to: String(env.CONTACT_TO).split(",").map((s) => s.trim()).filter(Boolean),
+      reply_to: replyTo,
+      subject,
+      html,
+      text,
+      ...(attachments.length ? { attachments } : {}),
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+}
+
+function toBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
 }
 
 /* ---------------- Helpers ---------------- */

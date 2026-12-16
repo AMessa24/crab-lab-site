@@ -23,7 +23,11 @@ window.CL = (() => {
     return menuPromise;
   }
   function allItems() {
-    return menu ? menu.sections.flatMap((s) => s.items.map((i) => ({ ...i, section: s.name }))) : [];
+    if (!menu) return [];
+    return [
+      ...menu.sections.flatMap((s) => s.items.map((i) => ({ ...i, section: s.name }))),
+      ...(menu.services || []).map((i) => ({ ...i, section: "Services" })),
+    ];
   }
   function findItem(id) {
     return allItems().find((i) => i.id === id) || null;
@@ -163,6 +167,30 @@ window.CL = (() => {
   function openBag() {
     renderBag();
     $("#bag-dialog").showModal();
+    loadSlots();
+  }
+
+  // Collection times come from the server (your Square opening hours + 35 min cooking time).
+  async function loadSlots() {
+    const sel = $("#pickup");
+    if (!sel) return;
+    const keep = sel.value;
+    try {
+      const res = await fetch("/api/slots");
+      if (!res.ok) throw new Error();
+      const { asap, slots } = await res.json();
+      const days = [...new Set(slots.map((s) => s.day))];
+      sel.innerHTML =
+        `<option value="">Choose a time…</option>` +
+        (asap ? `<option value="asap">As soon as possible (about 35 min)</option>` : "") +
+        days
+          .map((d) => `<optgroup label="${esc(d)}">${slots.filter((s) => s.day === d).map((s) => `<option value="${s.value}">${esc(d)} · ${esc(s.label)}</option>`).join("")}</optgroup>`)
+          .join("");
+      if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+      else if (asap) sel.value = "asap";
+    } catch {
+      sel.innerHTML = `<option value="">Couldn't load times. Please refresh.</option>`;
+    }
   }
 
   async function checkout(e) {
@@ -171,6 +199,11 @@ window.CL = (() => {
     const button = $("#checkout-button");
     const err = $("#checkout-error");
     err.textContent = "";
+    if (!form.get("pickup")) {
+      err.textContent = "Please choose a collection time.";
+      $("#pickup").focus();
+      return;
+    }
     button.disabled = true;
     button.textContent = "Taking you to checkout…";
     try {
@@ -179,6 +212,7 @@ window.CL = (() => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customer: { name: form.get("name"), phone: form.get("phone") },
+          pickup: form.get("pickup"),
           items: bag.map(({ variationId, modifiers, quantity, note }) => ({ variationId, modifiers, quantity, note })),
         }),
       });
@@ -194,12 +228,12 @@ window.CL = (() => {
 
   /* ---------- Opening hours ---------- */
   // 0 = Sunday. Matches the hours saved in Square.
-  const HOURS = { 0: [15.5, 22], 1: null, 2: [15.5, 22], 3: [15.5, 22], 4: [15.5, 22], 5: [15.5, 22], 6: [15.5, 22] };
+  const HOURS = { 0: [15.5, 21], 1: null, 2: [15.5, 21], 3: [15.5, 21], 4: [15.5, 21], 5: [15.5, 21.5], 6: [15.5, 21.5] };
   function openStatus() {
     const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/London" }));
     const h = now.getHours() + now.getMinutes() / 60;
     const today = HOURS[now.getDay()];
-    if (today && h >= today[0] && h < today[1]) return { open: true, text: "Open now · until 10pm" };
+    if (today && h >= today[0] && h < today[1]) return { open: true, text: `Open now · until ${today[1] === 21.5 ? "9:30pm" : "9pm"}` };
     if (today && h < today[0]) return { open: false, text: "Opens today at 3:30pm" };
     for (let i = 1; i <= 7; i++) {
       const d = (now.getDay() + i) % 7;

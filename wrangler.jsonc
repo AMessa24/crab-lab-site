@@ -13,8 +13,10 @@
   "vars": {
     "SQUARE_ENV": "production",
     "SQUARE_LOCATION_ID": "LGB7X4ZC5E72W",
-    // Set to "true" while testing at night, then back to "false" before launch
-    "ALLOW_CLOSED_ORDERS": "true"
+    // Where website form messages are sent (comma-separate for more than one)
+    "CONTACT_TO": "mel@crablabldn.com",
+    // Must be on the domain you verify in Resend
+    "MAIL_FROM": "Crab Lab website <website@send.crablabldn.com>"
   }
-  // SQUARE_ACCESS_TOKEN is a secret: add it in the Cloudflare dashboard, never here
+  // SQUARE_ACCESS_TOKEN and RESEND_API_KEY are secrets: add them in the Cloudflare dashboard, never here
 }

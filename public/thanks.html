@@ -20,6 +20,7 @@
         <a href="/menu.html">Menu</a>
         <a href="/reserve.html">Book a table</a>
         <a href="/#visit">Find us</a>
+        <a href="/contact.html">Contact</a>
       </nav>
       <div style="display:flex;align-items:center;gap:.8rem">
         <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>
@@ -31,7 +32,7 @@
   <main class="wrap thanks">
     <img src="/img/favicon.svg" alt="">
     <h1 class="display h-lg">Your order's in!</h1>
-    <p>Thanks! We're getting your boil ready. You'll get a receipt from Square by email. Come and collect from <b>8 Chamberlayne Road, NW10</b>, in about 25 minutes.</p>
+    <p>Thanks! We're getting your boil ready. You'll get a receipt from Square by email. Come and collect it from <b>8 Chamberlayne Road, NW10</b> at the time you chose. Your receipt shows the details.</p>
     <p>Questions? Call <a href="tel:+442046197622">020 4619 7622</a>.</p>
     <div class="hero-actions" style="justify-content:center">
       <a class="btn" href="/">Back to Crab Lab</a>
@@ -52,6 +53,12 @@
           <p>8 Chamberlayne Road<br>Kensal Rise, London NW10 3JD</p>
           <a href="tel:+442046197622">020 4619 7622</a><br>
           <a href="mailto:Crablabenq@gmail.com">Crablabenq@gmail.com</a>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <a href="/contact.html">Contact us</a><br>
+          <a href="/contact.html#careers">Careers</a><br>
+          <a href="/contact.html#press">Press &amp; collabs</a>
         </div>
         <div>
           <h4>Follow</h4>
@@ -76,7 +83,8 @@
       <ul id="bag-lines" class="bag-lines"></ul>
       <form id="checkout-form">
         <div class="bag-total"><span>TOTAL</span><strong id="bag-total">£0</strong></div>
-        <p class="muted small">For collection from 8 Chamberlayne Road. You'll pay securely with Square.</p>
+        <p class="muted small">For collection from 8 Chamberlayne Road. Every order is cooked fresh (about 35 minutes). You'll pay securely with Square.</p>
+        <label class="field"><span>Collection time</span><select name="pickup" id="pickup" required><option value="">Loading times…</option></select></label>
         <label class="field"><span>Name</span><input name="name" required maxlength="60" autocomplete="name"></label>
         <label class="field"><span>Phone</span><input name="phone" required type="tel" autocomplete="tel" placeholder="07…"></label>
         <button type="submit" class="btn btn-wide" id="checkout-button">Checkout</button>

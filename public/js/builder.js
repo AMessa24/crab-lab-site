@@ -11,7 +11,8 @@
   const SPICE_ORDER = ["mild", "medium", "hot", "extra hot"];
 
   let combos = [];
-  let state = { comboId: null, sauce: null, spice: null, extras: {} };
+  let state = { comboId: null, sauce: null, spice: null, extras: {}, devein: false };
+  let devein = null; // the Deveining item from Square
   let sauceGroup, spiceGroup, extrasGroup;
 
   CL.loadMenu()
@@ -27,6 +28,7 @@
       .flatMap((s) => s.items)
       .filter((i) => CL.group(i, "sauce") && CL.group(i, "spice"));
     if (!combos.length) return;
+    devein = (menu.services || []).find((s) => /devein/i.test(s.name) && !s.variations[0].soldOut) || null;
 
     const first = combos.find((c) => !c.variations[0].soldOut) || combos[0];
     sauceGroup = CL.group(first, "sauce");
@@ -110,6 +112,14 @@
       <fieldset class="step">
         <legend><span class="step-no">1</span>Pick your combo</legend>
         <div class="combo-list">${comboHtml}</div>
+        <div class="prawn-note" id="prawn-note">
+          <p>Heads up: our prawns come whole, shell-on and <b>not deveined</b>, the proper boil way. Peeling is half the fun, and you can pull the vein out as you go.</p>
+          ${devein ? `<details class="devein-more">
+            <summary>Need them deveined?</summary>
+            <label class="devein-check"><input type="checkbox" name="devein"> Devein my prawns <span id="devein-price"></span></label>
+            <small>Done by hand, so it's charged at ${money(devein.variations[0].price)} per 10 prawns and adds to the wait.</small>
+          </details>` : ""}
+        </div>
       </fieldset>
       <fieldset class="step">
         <legend><span class="step-no">2</span>Choose your sauce</legend>
@@ -134,6 +144,7 @@
       if (t.name === "combo") state.comboId = t.value;
       if (t.name === "sauce") state.sauce = t.value;
       if (t.name === "spice") state.spice = t.value;
+      if (t.name === "devein") state.devein = t.checked;
       update(t.name);
     });
 
@@ -207,18 +218,34 @@
       const o = extrasGroup.options.find((x) => x.id === id);
       return sum + (o ? o.price * q : 0);
     }, 0);
-    return c.variations[0].price + extrasTotal;
+    return c.variations[0].price + extrasTotal + (deveined() ? deveinUnits(combo()) * devein.variations[0].price : 0);
+  }
+
+  function hasPrawns(c) {
+    return /prawn|shrimp/i.test(c.description || "");
+  }
+  // £X per 10 prawns, so a 30-prawn platter = 3 lots. Counted from the menu description.
+  function deveinUnits(c) {
+    const m = (c.description || "").match(/(\d+)\s+(?:xxl\s+)?(?:prawns|shrimp)/i);
+    return Math.max(1, Math.ceil((m ? Number(m[1]) : 10) / 10));
+  }
+  function deveined() {
+    return Boolean(devein && state.devein && hasPrawns(combo()));
   }
 
   function update(changed) {
     const c = combo();
+    const note = $("#prawn-note");
+    if (note) note.hidden = !hasPrawns(c);
+    const dp = $("#devein-price");
+    if (dp && devein) dp.textContent = `(+${money(deveinUnits(c) * devein.variations[0].price)})`;
     const sauce = sauceGroup.options.find((o) => o.id === state.sauce);
     const spice = spiceGroup.options.find((o) => o.id === state.spice);
     const extrasText = Object.entries(state.extras)
       .map(([id, q]) => `${q} × ${titleCase(extrasGroup.options.find((o) => o.id === id).name).replace(/^1 /, "")}`)
       .join(", ");
 
-    $("#builder-summary").innerHTML = `<b>${esc(c.name)}</b> · ${esc(sauce.name)} · ${esc(spice.name)}${
+    $("#builder-summary").innerHTML = `<b>${esc(c.name)}</b> · ${esc(sauce.name)} · ${esc(spice.name)}${deveined() ? " · Deveined prawns" : ""}${
       extrasText ? `<br><span class="muted">+ ${esc(extrasText)}</span>` : ""
     }`;
     $("#builder-total").textContent = money(total());
@@ -246,7 +273,9 @@
       { id: state.spice, quantity: 1 },
       ...Object.entries(state.extras).map(([id, quantity]) => ({ id, quantity })),
     ];
-    CL.add({ itemId: c.id, variationId: c.variations[0].id, modifiers, quantity: 1, note: "" });
+    const dv = deveined();
+    CL.add({ itemId: c.id, variationId: c.variations[0].id, modifiers, quantity: 1, note: dv ? "Devein the prawns" : "" });
+    if (dv) CL.add({ itemId: devein.id, variationId: devein.variations[0].id, modifiers: [], quantity: deveinUnits(c), note: `For ${c.name}` });
     CL.toast(`${c.name} added to your bag 🦀`);
     state.extras = {};
     update();
