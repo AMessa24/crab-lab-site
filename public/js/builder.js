@@ -266,60 +266,97 @@
 
   /* ---------- The pot ---------- */
   // Real photo cut-outs, piled into a steel pot of the chosen sauce.
+  // Counts follow the menu description (e.g. "10 XXL prawns"), and everything shrinks to fit.
   const Pot = (() => {
     const layer = $("#pot-pieces");
     const pot = $("#pot");
     const heatEl = $("#pot-heat");
     const caption = $("#pot-caption");
     const IMG = "/img/pot/";
-    // width = % of the pot, z = how high it sits in the pile
+    // w = width as % of the pot at full size, a = how much of its box it fills, z = height in the pile
     const KINDS = {
-      crab:    { src: ["crab-1", "crab-2"], w: 40, z: 2 },
-      lobster: { src: ["lobster"], w: 50, z: 3 },
-      prawn:   { src: ["prawn"], w: 25, z: 4 },
-      corn:    { src: ["corn"], w: 30, z: 1 },
-      potato:  { src: ["potato-1", "potato-2"], w: 16, z: 1 },
-      lemon:   { src: ["lemon"], w: 21, z: 5 },
-      egg:     { src: ["egg"], w: 15, z: 3 },
-      sausage: { src: ["sausage-1", "sausage-2", "sausage-3"], w: 12, z: 2 },
-      mussel:  { src: ["mussel"], w: 24, z: 3 },
+      lobster: { src: ["lobster"], w: 46, a: 0.42, z: 3 },
+      crab:    { src: ["crab-1", "crab-2"], w: 36, a: 0.5, z: 2 },
+      corn:    { src: ["corn"], w: 28, a: 0.6, z: 1 },
+      potato:  { src: ["potato-1", "potato-2"], w: 16, a: 0.8, z: 1 },
+      lemon:   { src: ["lemon"], w: 18, a: 0.8, z: 5 },
+      mussel:  { src: ["mussel"], w: 20, a: 0.45, z: 3 },
+      egg:     { src: ["egg"], w: 13, a: 0.8, z: 3 },
+      sausage: { src: ["sausage-1", "sausage-2", "sausage-3"], w: 11, a: 0.8, z: 2 },
+      prawn:   { src: ["prawn"], w: 19, a: 0.6, z: 4 },
     };
-    // Spots in the pot (% from the top-left of the sauce), middle first.
-    const SPOTS = [
-      [44, 42], [60, 60], [62, 34], [34, 62], [30, 30], [50, 76], [72, 46], [24, 50], [54, 20],
-      [76, 72], [26, 74], [76, 24], [46, 58], [58, 44], [38, 48], [66, 66], [48, 32], [16, 40],
-      [84, 56], [40, 86], [62, 86], [36, 16], [18, 62], [84, 36], [50, 50], [30, 46], [70, 54],
-      [54, 68], [42, 26], [64, 24], [28, 58],
-    ];
+    const ORDER = ["lobster", "crab", "corn", "potato", "sausage", "mussel", "egg", "lemon", "prawn"];
     let last = [];
+
+    function count(d, re, fallback = 0) {
+      const m = d.match(re);
+      return m ? Number(m[1]) : fallback;
+    }
 
     function itemsFor({ combo, extras }) {
       const d = combo.description.toLowerCase();
-      const num = (re, fallback = 0) => {
-        const m = d.match(re);
-        return m ? Number(m[1]) : fallback;
-      };
-      const crab = num(/(\d+)\s+snow crab/, /snow crab/.test(d) ? 1 : 0);
-      const lobster = num(/(\d+)\s+lobster/, /lobster/.test(d) ? 1 : 0);
-      const prawns = num(/(\d+)\s+xxl prawn/, /prawn/.test(d) ? 10 : 0);
-      const big = crab + lobster;
+      const crab = count(d, /(\d+)\s+snow crab/, /snow crab/.test(d) ? 1 : 0);
+      const lobster = count(d, /(\d+)\s+lobster/, /lobster/.test(d) ? 1 : 0);
+      const prawns = count(d, /(\d+)\s+xxl prawn/, /prawn/.test(d) ? 10 : 0);
+      const platter = crab + lobster > 2 || prawns > 16;
+      const size = Math.max(1, Math.round(prawns / 10)); // 1 for a bag, 3–4 for platters
+      // Corn: 1 piece in a bag, 2 in Double Trouble (crab + lobster), 5 on the platters.
+      const corn = platter ? 5 : crab && lobster ? 2 : 1;
+      const base = { crab, lobster, prawn: prawns, corn, potato: platter ? size + 1 : 2, lemon: platter ? size - 1 : 1 };
+
       const list = [];
-      const add = (k, n) => { for (let i = 0; i < n; i++) list.push(k); };
-      add("crab", Math.min(crab, 4));
-      add("lobster", Math.min(lobster, 4));
-      add("corn", big > 2 ? 3 : 2);
-      add("potato", 3);
-      add("lemon", 2);
-      add("prawn", Math.min(Math.max(Math.ceil(prawns / 2.5), 3), big > 2 ? 9 : 7));
+      for (const k of ORDER) for (let i = 0; i < (base[k] || 0); i++) list.push(k);
+      list.baseLen = list.length;
+      // Extras go on top in the order they were added, so the base pile doesn't move.
       for (const e of extras) {
         const n = e.name.toLowerCase();
+        const per = Number((n.match(/^(\d+)/) || [])[1]) || 1; // "5 XXL PRAWNS" = 5, "2 PC CORN" = 2
         const kind = /egg/.test(n) ? "egg" : /prawn/.test(n) ? "prawn" : /corn/.test(n) ? "corn" : /potato/.test(n) ? "potato"
           : /lobster/.test(n) ? "lobster" : /crab/.test(n) ? "crab" : /sausage/.test(n) ? "sausage" : /mussel/.test(n) ? "mussel" : null;
         if (!kind) continue;
-        const per = kind === "prawn" || kind === "mussel" || kind === "sausage" ? 2 : 1;
-        add(kind, Math.min(e.q * per, 4));
+        const qty = kind === "mussel" ? 5 : kind === "sausage" ? 3 : per;
+        for (let i = 0; i < Math.min(e.q * qty, 25); i++) list.push(kind);
       }
-      return list.slice(0, SPOTS.length);
+      return list;
+    }
+
+    // Small seeded random so a combo always lays out the same way.
+    function rng(seed) {
+      let t = seed >>> 0;
+      return () => {
+        t += 0x6d2b79f5;
+        let r = Math.imul(t ^ (t >>> 15), 1 | t);
+        r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+
+    function layout(list, comboId) {
+      // Shrink everything so the pile covers about three quarters of the sauce.
+      // Sized from the combo itself, so adding extras doesn't reshuffle the pot.
+      const area = list.slice(0, list.baseLen || list.length).reduce((sum, k) => sum + KINDS[k].w ** 2 * KINDS[k].a, 0);
+      const scale = Math.max(0.42, Math.min(1, Math.sqrt((Math.PI * 50 * 50 * 0.72) / area)));
+      const placed = [];
+      return list.map((k, i) => {
+        const rand = rng(hash(comboId) + i * 977);
+        const w = KINDS[k].w * scale;
+        const maxR = Math.max(4, 44 - w * 0.38);
+        let best = null;
+        // Try a few random spots and keep the one furthest from things already in the pot.
+        for (let t = 0; t < 18; t++) {
+          const ang = rand() * Math.PI * 2;
+          const rad = Math.sqrt(rand()) * maxR;
+          const x = 50 + Math.cos(ang) * rad;
+          const y = 50 + Math.sin(ang) * rad;
+          let gap = Infinity;
+          for (const p of placed) gap = Math.min(gap, Math.hypot(p.x - x, p.y - y) - (p.w + w) * 0.3);
+          if (!best || gap > best.gap) best = { x, y, gap };
+        }
+        const spot = { k, x: best.x, y: best.y, w, rot: Math.round(rand() * 300 - 150), flip: rand() > 0.5 ? -1 : 1, src: KINDS[k].src[Math.floor(rand() * KINDS[k].src.length)] };
+        placed.push(spot);
+        return spot;
+      });
     }
 
     function render(opts) {
@@ -330,30 +367,22 @@
       root.style.setProperty("--steam", 0.2 + opts.heat * 0.2);
 
       const list = itemsFor(opts);
-      // Big pieces get the middle spots; everything else fills around them.
-      const order = list.map((k, i) => ({ k, i })).sort((a, b) => KINDS[b.k].w - KINDS[a.k].w || a.i - b.i);
-      const crowd = Math.max(0.62, Math.min(1, 1.12 - list.length * 0.016));
-      const seen = {};
-      const next = order.map(({ k }, n) => {
-        seen[k] = (seen[k] || 0) + 1;
-        return { key: `${k}${seen[k]}`, k, spot: SPOTS[n], n };
-      });
-      const prevKeys = new Set(last);
-      last = next.map((p) => p.key);
+      const spots = layout(list, opts.combo.id);
+      const keys = spots.map((s, i) => `${opts.combo.id}:${i}:${s.k}:${s.w.toFixed(1)}`);
+      const prev = new Set(last);
+      last = keys;
 
-      layer.innerHTML = next
-        .map(({ key, k, spot, n }) => {
-          const spec = KINDS[k];
-          const src = spec.src[(seen[k] + n) % spec.src.length];
-          const rot = ((n * 67) % 300) - 150;
-          const flip = n % 2 ? -1 : 1;
-          const isNew = !prevKeys.has(key);
-          return `<span class="food ${isNew ? "drop" : ""}" style="left:${spot[0]}%;top:${spot[1]}%;width:${(spec.w * crowd).toFixed(1)}%;z-index:${spec.z};--r:${rot}deg;--f:${flip};--d:${isNew ? (n % 8) * 45 : 0}ms"><img src="${IMG}${src}.webp" alt=""></span>`;
+      layer.innerHTML = spots
+        .map((s, i) => {
+          const isNew = !prev.has(keys[i]);
+          return `<span class="food ${isNew ? "drop" : ""}" style="left:${s.x.toFixed(1)}%;top:${s.y.toFixed(1)}%;width:${s.w.toFixed(1)}%;z-index:${KINDS[s.k].z};--r:${s.rot}deg;--f:${s.flip};--d:${isNew ? Math.min(i, 24) * 28 : 0}ms"><img src="${IMG}${s.src}.webp" alt=""></span>`;
         })
         .join("");
 
-      const counts = list.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {});
-      if (caption) caption.textContent = `${opts.combo.name} in ${opts.sauce}`;
+      if (caption) {
+        const n = list.filter((k) => k === "prawn").length;
+        caption.textContent = `${opts.combo.name} in ${opts.sauce}${n ? ` · ${n} prawns` : ""}`;
+      }
     }
     return { render };
   })();
