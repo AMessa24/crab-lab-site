@@ -378,7 +378,7 @@
       // Shrink everything so the pile covers about three quarters of the sauce.
       // Sized from the combo itself, so adding extras doesn't reshuffle the pot.
       const area = list.slice(0, list.baseLen || list.length).reduce((sum, k) => sum + KINDS[k].w ** 2 * KINDS[k].a, 0);
-      const scale = Math.max(0.42, Math.min(1, Math.sqrt((Math.PI * 50 * 50 * 0.72) / area)));
+      const scale = Math.max(0.42, Math.min(1, Math.sqrt((Math.PI * 50 * 50 * 0.72) / area))) * 1.12; // 1.12 = a little fuller
       const placed = [];
       return list.map((k, i) => {
         const rand = rng(hash(comboId) + i * 977);
