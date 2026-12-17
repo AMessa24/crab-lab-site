@@ -326,6 +326,9 @@
     };
     const ORDER = ["lobster", "crab", "corn", "potato", "sausage", "mussel", "egg", "lemon", "prawn"];
     let last = [];
+    // Pieces the customer has dragged somewhere else, kept until they pick another combo.
+    const moved = new Map();
+    let topZ = 20;
 
     function count(d, re, fallback = 0) {
       const m = d.match(re);
@@ -409,12 +412,15 @@
       const spots = layout(list, opts.combo.id);
       const keys = spots.map((s, i) => `${opts.combo.id}:${i}:${s.k}:${s.w.toFixed(1)}`);
       const prev = new Set(last);
+      if (last.length && last[0].split(":")[0] !== String(opts.combo.id)) moved.clear();
       last = keys;
 
       layer.innerHTML = spots
         .map((s, i) => {
           const isNew = !prev.has(keys[i]);
-          return `<span class="food ${isNew ? "drop" : ""}" style="left:${s.x.toFixed(1)}%;top:${s.y.toFixed(1)}%;width:${s.w.toFixed(1)}%;z-index:${KINDS[s.k].z};--r:${s.rot}deg;--f:${s.flip};--d:${isNew ? Math.min(i, 24) * 28 : 0}ms"><img src="${IMG}${s.src}.webp" alt=""></span>`;
+          const m = moved.get(keys[i]);
+          const x = m ? m.x : s.x, y = m ? m.y : s.y;
+          return `<span class="food ${isNew ? "drop" : ""}" data-key="${keys[i]}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${s.w.toFixed(1)}%;z-index:${m ? m.z : KINDS[s.k].z};--r:${s.rot}deg;--f:${s.flip};--d:${isNew ? Math.min(i, 24) * 28 : 0}ms"><img src="${IMG}${s.src}.webp" alt=""></span>`;
         })
         .join("");
 
@@ -423,6 +429,45 @@
         caption.textContent = `${opts.combo.name} in ${opts.sauce}${n ? ` · ${n} prawns` : ""}`;
       }
     }
+    // Drag the seafood around the pot.
+    layer.addEventListener("pointerdown", (e) => {
+      const el = e.target.closest(".food");
+      if (!el) return;
+      e.preventDefault();
+      const box = layer.getBoundingClientRect();
+      const r = parseFloat(el.style.width) / 2;
+      const startX = e.clientX, startY = e.clientY;
+      let travelled = 0;
+      el.setPointerCapture(e.pointerId);
+      el.classList.remove("drop");
+      el.classList.add("dragging");
+      el.style.zIndex = ++topZ;
+      const move = (ev) => {
+        travelled = Math.max(travelled, Math.hypot(ev.clientX - startX, ev.clientY - startY));
+        let x = ((ev.clientX - box.left) / box.width) * 100 - 50;
+        let y = ((ev.clientY - box.top) / box.height) * 100 - 50;
+        const max = Math.max(4, 46 - r * 0.6); // keep it inside the sauce
+        const d = Math.hypot(x, y);
+        if (d > max) { x = (x / d) * max; y = (y / d) * max; }
+        el.style.left = `${(50 + x).toFixed(1)}%`;
+        el.style.top = `${(50 + y).toFixed(1)}%`;
+      };
+      const up = () => {
+        el.removeEventListener("pointermove", move);
+        el.classList.remove("dragging");
+        if (travelled < 4) {
+          el.classList.remove("wiggle");
+          void el.offsetWidth;
+          el.classList.add("wiggle");
+        } else {
+          moved.set(el.dataset.key, { x: parseFloat(el.style.left), y: parseFloat(el.style.top), z: topZ });
+        }
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up, { once: true });
+      el.addEventListener("pointercancel", up, { once: true });
+    });
+
     return { render };
   })();
 })();
