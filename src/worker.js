@@ -297,7 +297,14 @@ async function handleCheckout(request, env, url) {
   } else {
     const slot = slots.slots.find((s) => s.value === wanted);
     if (!slot) throw new UserError("That collection time isn't available any more. Please choose another.");
-    fulfilmentTime = { schedule_type: "SCHEDULED", pickup_at: slot.utc, prep_time_duration: `PT${PREP_MINUTES}M` };
+    // Sent the same way Square Online did: as "ASAP" with the collection time attached,
+    // so the order lands in Active and the ticket prints as soon as it's paid.
+    fulfilmentTime = {
+      schedule_type: "ASAP",
+      pickup_at: slot.utc,
+      prep_time_duration: `PT${PREP_MINUTES}M`,
+      note: `COLLECT ${slot.day.toUpperCase()} ${slot.label}`,
+    };
   }
 
   // Check every item against the live menu, so prices can't be changed in the browser.
